@@ -9,6 +9,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER } from '@nestjs/core';
 import { DomainExceptionFilter } from './core/exceptions/filters/domain-exception.filter.js';
 import { CoreModule } from './core/core.module.js';
+import { NotificationsModule } from './modules/notifications/notifications.module.js';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { CoreModule } from './core/core.module.js';
       }),
     }),
     CoreModule,
+    NotificationsModule,
     UsersAccountModule,
     BlogersPlatformModule,
     TestingModule,

@@ -6,7 +6,6 @@ import { UsersController } from './api/users.controller.js';
 import { BcryptAdapter } from './infrastucture/bcrypt.adapter.js';
 import { UsersQueryRepository } from './infrastucture/query/users.query-repository.js';
 import { AuthController } from './api/auth.controller.js';
-import { NotificationsModule } from '../notifications/notifications.module.js';
 import { AuthService } from './application/auth.service.js';
 import { ConfirmationCodeGenerator } from './application/confirmation-code.generator.js';
 import { UsersFactory } from './application/factories/users.factory.js';
@@ -58,7 +57,6 @@ import { ResendRegistrationEmailUseCase } from './application/usecases/resend-re
         ];
       },
     }),
-    NotificationsModule,
   ],
   controllers: [UsersController, AuthController],
   providers: [

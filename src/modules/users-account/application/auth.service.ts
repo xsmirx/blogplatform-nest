@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { UserService } from './user.service.js';
 import { UsersRepository } from '../infrastucture/users.repository.js';
 import { DomainException } from '../../../core/exceptions/domain-exception.js';
@@ -129,18 +129,6 @@ export class AuthService {
     await this.usersRepository.save(user);
   }
 
-  async register({
-    login,
-    email,
-    password,
-  }: {
-    login: string;
-    email: string;
-    password: string;
-  }) {
-    return await this.userService.create({ login, email, password });
-  }
-
   async resendRegistrationEmail(email: string) {
     const user = await this.usersRepository.findByEmail(email);
     if (!user)
@@ -164,7 +152,7 @@ export class AuthService {
 
     await this.emailService.sendRegistrationConfirmation(
       user.email,
-      user.emailConfirmation.confirmationCode,
+      confirmationCode,
     );
   }
 }

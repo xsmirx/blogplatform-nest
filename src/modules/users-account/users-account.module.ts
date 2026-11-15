@@ -10,6 +10,7 @@ import { AuthController } from './api/auth.controller.js';
 import { NotificationsModule } from '../notifications/notifications.module.js';
 import { AuthService } from './application/auth.service.js';
 import { ConfirmationCodeGenerator } from './application/confirmation-code.generator.js';
+import { UsersFactory } from './application/users.factory.js';
 import {
   PasswordRecovery,
   PasswordRecoverySchema,
@@ -28,6 +29,10 @@ import { AuthQueryRepository } from './infrastucture/query/auth.query-repository
 import { ThrottlerModule } from '@nestjs/throttler';
 import { LoginUserUseCase } from './application/usecases/login-user.usecase.js';
 import { GetMeQueryHandler } from './application/queries/get-me.query.js';
+import { GetUserByIdQueryHandler } from './application/queries/get-user-by-id.query.js';
+import { GetAllUsersQueryHandler } from './application/queries/get-all-users.query.js';
+import { RegisterUserUseCase } from './application/usecases/register-user.usecase.js';
+import { CreateUserUseCase } from './application/usecases/create-user.usecase.js';
 
 @Module({
   imports: [
@@ -87,7 +92,13 @@ import { GetMeQueryHandler } from './application/queries/get-me.query.js';
     },
 
     GetMeQueryHandler,
+    GetUserByIdQueryHandler,
+    GetAllUsersQueryHandler,
     LoginUserUseCase,
+
+    UsersFactory,
+    RegisterUserUseCase,
+    CreateUserUseCase,
   ],
 })
 export class UsersAccountModule {}

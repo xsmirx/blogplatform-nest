@@ -24,6 +24,7 @@ import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { LoginUserCommand } from '../application/usecases/login-user.usecase.js';
 import { type Response } from 'express';
 import { GetMeQuery } from '../application/queries/get-me.query.js';
+import { RegisterUserCommand } from '../application/usecases/register-user.usecase.js';
 
 @Controller('auth')
 export class AuthController {
@@ -85,11 +86,13 @@ export class AuthController {
   @UseGuards(ThrottlerGuard)
   @HttpCode(HttpStatus.NO_CONTENT)
   async registration(@Body() body: CreateUserInputDto) {
-    await this.authService.register({
-      login: body.login,
-      email: body.email,
-      password: body.password,
-    });
+    await this.commandBus.execute(
+      new RegisterUserCommand({
+        login: body.login,
+        email: body.email,
+        password: body.password,
+      }),
+    );
   }
 
   @Post('registration-email-resending')

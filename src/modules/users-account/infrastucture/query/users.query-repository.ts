@@ -4,6 +4,8 @@ import { User, type UserModel } from '../../domain/user.entity.js';
 import { GetUserListQueryParams } from '../../api/input-dto/user-list.intut-dto.js';
 import { PaginatedViewDto } from '../../../../core/dto/base.paginated.view-dto.js';
 import { UserViewDto } from '../../api/view-dto/user.view-dto.js';
+import { DomainException } from '../../../../core/exceptions/domain-exception.js';
+import { DomainExceptionCode } from '../../../../core/exceptions/domain-exception-codes.js';
 
 @Injectable()
 export class UsersQueryRepository {
@@ -46,5 +48,16 @@ export class UsersQueryRepository {
       page: query.pageNumber,
       size: query.pageSize,
     });
+  }
+
+  public async findById(id: string): Promise<UserViewDto> {
+    const user = await this.UserModel.findById(id);
+    if (!user)
+      throw new DomainException({
+        code: DomainExceptionCode.NotFound,
+        message: 'User not found',
+      });
+
+    return UserViewDto.mapToView(user);
   }
 }

@@ -8,11 +8,11 @@ class EmailConfirmation {
   @Prop({ type: Boolean, required: true })
   isConfirmed: boolean;
 
-  @Prop({ type: String, required: true, index: true })
-  confirmationCode: string;
+  @Prop({ type: String, default: null, index: true })
+  confirmationCode: string | null;
 
-  @Prop({ type: Date, required: true })
-  expirationDate: Date;
+  @Prop({ type: Date, default: null })
+  expirationDate: Date | null;
 }
 
 @Schema({ timestamps: true })
@@ -39,14 +39,10 @@ export class User {
   @Prop({ type: String, minLength: 60, maxLength: 60, required: true })
   passwordHash: string;
 
-  @Prop({
-    type: EmailConfirmation,
-    required: true,
-    default: () => ({ isConfirmed: false }) as EmailConfirmation,
-  })
+  @Prop({ type: EmailConfirmation, required: true })
   emailConfirmation: EmailConfirmation;
 
-  static createInstance({
+  static createUnconfirmed({
     login,
     email,
     passwordHash,
@@ -63,7 +59,32 @@ export class User {
     user.login = login;
     user.email = email;
     user.passwordHash = passwordHash;
-    user.setConfirmationCode(confirmationCode, expirationDate);
+    user.emailConfirmation = {
+      isConfirmed: false,
+      confirmationCode,
+      expirationDate,
+    };
+    return user as UserDocument;
+  }
+
+  static createConfirmed({
+    login,
+    email,
+    passwordHash,
+  }: {
+    login: string;
+    email: string;
+    passwordHash: string;
+  }) {
+    const user = new this();
+    user.login = login;
+    user.email = email;
+    user.passwordHash = passwordHash;
+    user.emailConfirmation = {
+      isConfirmed: true,
+      confirmationCode: null,
+      expirationDate: null,
+    };
     return user as UserDocument;
   }
 
@@ -80,7 +101,8 @@ export class User {
         extensions: [{ key: 'code', message: 'Code has already been applied' }],
       });
     }
-    if (this.emailConfirmation.expirationDate < new Date())
+    const { confirmationCode, expirationDate } = this.emailConfirmation;
+    if (!confirmationCode || !expirationDate || expirationDate < new Date())
       throw new DomainException({
         code: DomainExceptionCode.ValidationError,
         message: 'Validation failed',
@@ -88,6 +110,8 @@ export class User {
       });
 
     this.emailConfirmation.isConfirmed = true;
+    this.emailConfirmation.confirmationCode = null;
+    this.emailConfirmation.expirationDate = null;
   }
 
   public setPasswordHash(passwordHash: string) {

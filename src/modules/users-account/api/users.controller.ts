@@ -13,31 +13,36 @@ import {
 import { UserService } from '../application/user.service.js';
 import { CreateUserInputDto } from './input-dto/create-user.input-dto.js';
 import { GetUserListQueryParams } from './input-dto/user-list.intut-dto.js';
-import { UsersQueryRepository } from '../infrastucture/query/users.query-repository.js';
-import { UserViewDto } from './view-dto/user.view-dto.js';
 import { BasicAuthGuard } from '../../../core/guards/basic/basic-auth.guard.js';
+import { CommandBus, QueryBus } from '@nestjs/cqrs';
+import { CreateUserCommand } from '../application/usecases/create-user.usecase.js';
+import { GetUserByIdQuery } from '../application/queries/get-user-by-id.query.js';
+import { GetAllUsersQuery } from '../application/queries/get-all-users.query.js';
 
 @Controller('users')
 @UseGuards(BasicAuthGuard)
 export class UsersController {
   constructor(
+    protected readonly queryBus: QueryBus,
+    protected readonly commandBus: CommandBus,
     protected readonly userService: UserService,
-    protected readonly userQueryRepository: UsersQueryRepository,
   ) {}
 
   @Get()
   public async getAllUsers(@Query() query: GetUserListQueryParams) {
-    return await this.userQueryRepository.findAll(query);
+    return await this.queryBus.execute(new GetAllUsersQuery(query));
   }
 
   @Post()
   public async createUser(@Body() body: CreateUserInputDto) {
-    const user = await this.userService.create({
-      login: body.login,
-      email: body.email,
-      password: body.password,
-    });
-    return UserViewDto.mapToView(user);
+    const { id } = await this.commandBus.execute(
+      new CreateUserCommand({
+        login: body.login,
+        email: body.email,
+        password: body.password,
+      }),
+    );
+    return await this.queryBus.execute(new GetUserByIdQuery(id));
   }
 
   @Delete(':id')

@@ -5,14 +5,12 @@ import { DomainException } from '../../../core/exceptions/domain-exception.js';
 import { DomainExceptionCode } from '../../../core/exceptions/domain-exception-codes.js';
 import { EmailService } from '../../notifications/infrastucture/email.service.js';
 import { ConfirmationCodeGenerator } from './confirmation-code.generator.js';
-import { PasswordRecoveryRepository } from '../infrastucture/password-recovery.repository.js';
 import { BcryptAdapter } from '../infrastucture/bcrypt.adapter.js';
 import { UserContextDto } from '../guargs/dto/user-context.dto.js';
 
 @Injectable()
 export class AuthService {
   constructor(
-    protected readonly passwordRecoveryRepository: PasswordRecoveryRepository,
     protected readonly userService: UserService,
     protected readonly usersRepository: UsersRepository,
     protected readonly bcryptAdapter: BcryptAdapter,
@@ -36,56 +34,6 @@ export class AuthService {
       return null;
     }
     return { id: user.id };
-  }
-
-  async newPassword({
-    newPassword,
-    recoveryCode,
-  }: {
-    newPassword: string;
-    recoveryCode: string;
-  }) {
-    const codeHash = this.codeGenerator.hashCode(recoveryCode);
-
-    const recovery =
-      await this.passwordRecoveryRepository.findByRecoveryCodeHashAndDelete(
-        codeHash,
-      );
-
-    if (!recovery)
-      throw new DomainException({
-        code: DomainExceptionCode.ValidationError,
-        message: 'Validation failed',
-        extensions: [
-          {
-            key: 'recoveryCode',
-            message: 'recoveryCode is incorrect or expired',
-          },
-        ],
-      });
-
-    const user = await this.usersRepository.findById(
-      recovery.userId.toString(),
-    );
-
-    if (!user)
-      throw new DomainException({
-        code: DomainExceptionCode.ValidationError,
-        message: 'Validation failed',
-        extensions: [
-          {
-            key: 'recoveryCode',
-            message: 'recoveryCode is incorrect or expired',
-          },
-        ],
-      });
-
-    const passwordHash = await this.bcryptAdapter.generateHash(newPassword);
-
-    user.setPasswordHash(passwordHash);
-
-    await this.usersRepository.save(user);
-    await this.passwordRecoveryRepository.deleteAllByUserId(user.id);
   }
 
   async confirmEmail(code: string) {

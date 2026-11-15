@@ -35,6 +35,7 @@ import { RegisterUserUseCase } from './application/usecases/register-user.usecas
 import { CreateUserUseCase } from './application/usecases/create-user.usecase.js';
 import { DeleteUserUseCase } from './application/usecases/delete-user.usecase.js';
 import { RecoverPasswordUseCase } from './application/usecases/recover-password.usecase.js';
+import { SetNewPasswordUseCase } from './application/usecases/set-new-password.usecase.js';
 
 @Module({
   imports: [
@@ -103,6 +104,7 @@ import { RecoverPasswordUseCase } from './application/usecases/recover-password.
     CreateUserUseCase,
     DeleteUserUseCase,
     RecoverPasswordUseCase,
+    SetNewPasswordUseCase,
   ],
 })
 export class UsersAccountModule {}

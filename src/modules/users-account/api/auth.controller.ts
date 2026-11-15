@@ -26,6 +26,7 @@ import { type Response } from 'express';
 import { GetMeQuery } from '../application/queries/get-me.query.js';
 import { RegisterUserCommand } from '../application/usecases/register-user.usecase.js';
 import { RecoverPasswordCommand } from '../application/usecases/recover-password.usecase.js';
+import { SetNewPasswordCommand } from '../application/usecases/set-new-password.usecase.js';
 
 @Controller('auth')
 export class AuthController {
@@ -70,10 +71,12 @@ export class AuthController {
   @UseGuards(ThrottlerGuard)
   @HttpCode(HttpStatus.NO_CONTENT)
   async newPassword(@Body() body: NewPasswordInputDto) {
-    await this.authService.newPassword({
-      newPassword: body.newPassword,
-      recoveryCode: body.recoveryCode,
-    });
+    await this.commandBus.execute(
+      new SetNewPasswordCommand({
+        newPassword: body.newPassword,
+        recoveryCode: body.recoveryCode,
+      }),
+    );
   }
 
   @Post('registration-confirmation')

@@ -1,6 +1,6 @@
 import { Command, CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { UsersRepository } from '../../infrastucture/users.repository.js';
-import { UsersFactory } from '../users.factory.js';
+import { UsersFactory } from '../factories/users.factory.js';
 
 export type CreateUserCommandDto = {
   login: string;

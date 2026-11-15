@@ -1,12 +1,12 @@
-import { Command, CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { User, type UserModel } from '../../domain/user.entity.js';
+import {
+  Command,
+  CommandHandler,
+  EventBus,
+  ICommandHandler,
+} from '@nestjs/cqrs';
 import { UsersRepository } from '../../infrastucture/users.repository.js';
-import { BcryptAdapter } from '../../infrastucture/bcrypt.adapter.js';
-import { ConfirmationCodeGenerator } from '../confirmation-code.generator.js';
-import { DomainException } from '../../../../core/exceptions/domain-exception.js';
-import { DomainExceptionCode } from '../../../../core/exceptions/domain-exception-codes.js';
-import { InjectModel } from '@nestjs/mongoose';
-import { UsersFactory } from '../users.factory.js';
+import { UsersFactory } from '../factories/users.factory.js';
+import { UserRegisteredEvent } from '../events/user-registered.event.js';
 
 export type RegisterUserCommandDto = {
   login: string;
@@ -25,6 +25,7 @@ export class RegisterUserUseCase implements ICommandHandler<RegisterUserCommand>
   constructor(
     protected readonly usersFactory: UsersFactory,
     protected readonly usersRepository: UsersRepository,
+    protected readonly eventBus: EventBus,
   ) {}
 
   async execute(command: RegisterUserCommand): Promise<void> {
@@ -36,5 +37,13 @@ export class RegisterUserUseCase implements ICommandHandler<RegisterUserCommand>
       });
 
     await this.usersRepository.save(user);
+
+    this.eventBus.publish(
+      new UserRegisteredEvent({
+        userId: user.id,
+        email: user.email,
+        confirmationCode,
+      }),
+    );
   }
 }

@@ -10,7 +10,7 @@ import { AuthController } from './api/auth.controller.js';
 import { NotificationsModule } from '../notifications/notifications.module.js';
 import { AuthService } from './application/auth.service.js';
 import { ConfirmationCodeGenerator } from './application/confirmation-code.generator.js';
-import { UsersFactory } from './application/users.factory.js';
+import { UsersFactory } from './application/factories/users.factory.js';
 import {
   PasswordRecovery,
   PasswordRecoverySchema,

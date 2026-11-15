@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import type { EmailService } from '../../src/modules/notifications/email.service.js';
+import type { EmailService } from '../../src/modules/notifications/infrastucture/email.service.js';
 
 // `implements EmailService` напрямую нельзя: у класса есть private-поля
 // (mailerService), а их TS разрешает только наследовать. `keyof` видит

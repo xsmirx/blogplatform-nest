@@ -4,12 +4,12 @@ import {
   User,
   UserDocument,
   type UserModel,
-} from '../domain/user.entity.js';
-import { UsersRepository } from '../infrastucture/users.repository.js';
-import { BcryptAdapter } from '../infrastucture/bcrypt.adapter.js';
-import { ConfirmationCodeGenerator } from './confirmation-code.generator.js';
-import { DomainException } from '../../../core/exceptions/domain-exception.js';
-import { DomainExceptionCode } from '../../../core/exceptions/domain-exception-codes.js';
+} from '../../domain/user.entity.js';
+import { UsersRepository } from '../../infrastucture/users.repository.js';
+import { BcryptAdapter } from '../../infrastucture/bcrypt.adapter.js';
+import { ConfirmationCodeGenerator } from '../confirmation-code.generator.js';
+import { DomainException } from '../../../../core/exceptions/domain-exception.js';
+import { DomainExceptionCode } from '../../../../core/exceptions/domain-exception-codes.js';
 
 export type CreateUserDto = {
   login: string;

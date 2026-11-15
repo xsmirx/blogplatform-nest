@@ -6,7 +6,7 @@ import { AppModule } from '../../src/app.module.js';
 import { appSetup } from '../../src/setup/app.setup.js';
 import { EmailServiceMock } from './email.service.mock.js';
 import { PATHS } from './constants.js';
-import { EmailService } from '../../src/modules/notifications/email.service.js';
+import { EmailService } from '../../src/modules/notifications/infrastucture/email.service.js';
 
 /** Supertest-агент, привязанный к http-серверу приложения. */
 export type HttpAgent = ReturnType<typeof request>;

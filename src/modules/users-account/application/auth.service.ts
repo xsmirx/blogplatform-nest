@@ -3,7 +3,7 @@ import { UserService } from './user.service.js';
 import { UsersRepository } from '../infrastucture/users.repository.js';
 import { DomainException } from '../../../core/exceptions/domain-exception.js';
 import { DomainExceptionCode } from '../../../core/exceptions/domain-exception-codes.js';
-import { EmailService } from '../../notifications/email.service.js';
+import { EmailService } from '../../notifications/infrastucture/email.service.js';
 import { ConfirmationCodeGenerator } from './confirmation-code.generator.js';
 import {
   PasswordRecovery,

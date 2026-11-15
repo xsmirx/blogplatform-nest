@@ -1,7 +1,8 @@
-import { MailerModule, MailerService } from '@nestjs-modules/mailer';
+import { MailerModule } from '@nestjs-modules/mailer';
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { EmailService } from './email.service.js';
+import { SendRegistrationEmailEventHandler } from './application/event-handlers/send-registration-email.event-handler.js';
+import { EmailService } from './infrastucture/email.service.js';
 
 @Module({
   imports: [
@@ -22,7 +23,7 @@ import { EmailService } from './email.service.js';
     }),
   ],
   controllers: [],
-  providers: [EmailService],
+  providers: [EmailService, SendRegistrationEmailEventHandler],
   exports: [EmailService],
 })
 export class NotificationsModule {}

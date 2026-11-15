@@ -34,6 +34,7 @@ import { GetAllUsersQueryHandler } from './application/queries/get-all-users.que
 import { RegisterUserUseCase } from './application/usecases/register-user.usecase.js';
 import { CreateUserUseCase } from './application/usecases/create-user.usecase.js';
 import { DeleteUserUseCase } from './application/usecases/delete-user.usecase.js';
+import { RecoverPasswordUseCase } from './application/usecases/recover-password.usecase.js';
 
 @Module({
   imports: [
@@ -101,6 +102,7 @@ import { DeleteUserUseCase } from './application/usecases/delete-user.usecase.js
     RegisterUserUseCase,
     CreateUserUseCase,
     DeleteUserUseCase,
+    RecoverPasswordUseCase,
   ],
 })
 export class UsersAccountModule {}

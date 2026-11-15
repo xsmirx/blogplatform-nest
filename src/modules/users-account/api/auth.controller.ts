@@ -25,6 +25,7 @@ import { LoginUserCommand } from '../application/usecases/login-user.usecase.js'
 import { type Response } from 'express';
 import { GetMeQuery } from '../application/queries/get-me.query.js';
 import { RegisterUserCommand } from '../application/usecases/register-user.usecase.js';
+import { RecoverPasswordCommand } from '../application/usecases/recover-password.usecase.js';
 
 @Controller('auth')
 export class AuthController {
@@ -60,7 +61,9 @@ export class AuthController {
   @UseGuards(ThrottlerGuard)
   @HttpCode(HttpStatus.NO_CONTENT)
   async passwordRecovery(@Body() body: PasswordRecoveryInputDto) {
-    await this.authService.recoveryPassword(body.email);
+    await this.commandBus.execute(
+      new RecoverPasswordCommand({ email: body.email }),
+    );
   }
 
   @Post('new-password')

@@ -5,7 +5,7 @@ import { UsersRepository } from './infrastucture/users.repository.js';
 import { UserService } from './application/user.service.js';
 import { UsersController } from './api/users.controller.js';
 import { BcryptAdapter } from './infrastucture/bcrypt.adapter.js';
-import { UserQueryRepository } from './infrastucture/query/user.query-repository.js';
+import { UsersQueryRepository } from './infrastucture/query/users.query-repository.js';
 import { AuthController } from './api/auth.controller.js';
 import { NotificationsModule } from '../notifications/notifications.module.js';
 import { AuthService } from './application/auth.service.js';
@@ -27,6 +27,7 @@ import { JwtStrategy } from './guargs/bearer/jwt.strategy.js';
 import { AuthQueryRepository } from './infrastucture/query/auth.query-repository.js';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { LoginUserUseCase } from './application/usecases/login-user.usecase.js';
+import { GetMeQueryHandler } from './application/queries/get-me.query.js';
 
 @Module({
   imports: [
@@ -56,7 +57,7 @@ import { LoginUserUseCase } from './application/usecases/login-user.usecase.js';
     JwtStrategy,
     UserService,
     UsersRepository,
-    UserQueryRepository,
+    UsersQueryRepository,
     PasswordRecoveryRepository,
     BcryptAdapter,
     AuthService,
@@ -85,6 +86,7 @@ import { LoginUserUseCase } from './application/usecases/login-user.usecase.js';
         }),
     },
 
+    GetMeQueryHandler,
     LoginUserUseCase,
   ],
 })

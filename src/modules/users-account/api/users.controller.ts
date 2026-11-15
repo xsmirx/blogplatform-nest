@@ -13,7 +13,7 @@ import {
 import { UserService } from '../application/user.service.js';
 import { CreateUserInputDto } from './input-dto/create-user.input-dto.js';
 import { GetUserListQueryParams } from './input-dto/user-list.intut-dto.js';
-import { UserQueryRepository } from '../infrastucture/query/user.query-repository.js';
+import { UsersQueryRepository } from '../infrastucture/query/users.query-repository.js';
 import { UserViewDto } from './view-dto/user.view-dto.js';
 import { BasicAuthGuard } from '../../../core/guards/basic/basic-auth.guard.js';
 
@@ -22,7 +22,7 @@ import { BasicAuthGuard } from '../../../core/guards/basic/basic-auth.guard.js';
 export class UsersController {
   constructor(
     protected readonly userService: UserService,
-    protected readonly userQueryRepository: UserQueryRepository,
+    protected readonly userQueryRepository: UsersQueryRepository,
   ) {}
 
   @Get()

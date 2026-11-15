@@ -6,7 +6,7 @@ import { PaginatedViewDto } from '../../../../core/dto/base.paginated.view-dto.j
 import { UserViewDto } from '../../api/view-dto/user.view-dto.js';
 
 @Injectable()
-export class UserQueryRepository {
+export class UsersQueryRepository {
   constructor(
     @InjectModel(User.name) protected readonly UserModel: UserModel,
   ) {}

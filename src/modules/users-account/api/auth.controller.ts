@@ -19,18 +19,18 @@ import { ExtractUserFromRequest } from '../decorators/extract-user-from-request.
 import { UserContextDto } from '../guargs/dto/user-context.dto.js';
 import { LoginViewDto } from './view-dto/login.view-dto.js';
 import { JwtAuthGuard } from '../guargs/bearer/jwt-auth.guard.js';
-import { AuthQueryRepository } from '../infrastucture/query/auth.query-repository.js';
 import { ThrottlerGuard } from '@nestjs/throttler';
-import { CommandBus } from '@nestjs/cqrs';
+import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { LoginUserCommand } from '../application/usecases/login-user.usecase.js';
 import { type Response } from 'express';
+import { GetMeQuery } from '../application/queries/get-me.query.js';
 
 @Controller('auth')
 export class AuthController {
   constructor(
+    protected readonly queryBus: QueryBus,
     protected readonly commandBus: CommandBus,
     protected readonly authService: AuthService,
-    protected readonly authQueryRepository: AuthQueryRepository,
   ) {}
 
   @Post('login')
@@ -104,6 +104,6 @@ export class AuthController {
   @Get('me')
   @UseGuards(JwtAuthGuard)
   async me(@ExtractUserFromRequest() user: UserContextDto) {
-    return await this.authQueryRepository.me(user.id);
+    return await this.queryBus.execute(new GetMeQuery(user.id));
   }
 }

@@ -17,7 +17,9 @@ export class BlogsQueryRepository {
     const queryDocument = this.BlogModel.find();
 
     if (query.searchNameTerm) {
-      queryDocument.where('name').regex(new RegExp(query.searchNameTerm, 'i'));
+      queryDocument
+        .where('name')
+        .regex(new RegExp(RegExp.escape(query.searchNameTerm), 'i'));
     }
 
     const filter = queryDocument.getFilter();

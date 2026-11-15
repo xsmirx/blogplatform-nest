@@ -20,14 +20,14 @@ export class UsersQueryRepository {
     if (query.searchLoginTerm) {
       queryDocument.or([
         this.UserModel.where('login')
-          .regex(new RegExp(query.searchLoginTerm, 'i'))
+          .regex(new RegExp(RegExp.escape(query.searchLoginTerm), 'i'))
           .getFilter(),
       ]);
     }
     if (query.searchEmailTerm) {
       queryDocument.or([
         this.UserModel.where('email')
-          .regex(new RegExp(query.searchEmailTerm, 'i'))
+          .regex(new RegExp(RegExp.escape(query.searchEmailTerm), 'i'))
           .getFilter(),
       ]);
     }

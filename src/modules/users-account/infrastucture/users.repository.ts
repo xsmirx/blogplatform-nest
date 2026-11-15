@@ -8,26 +8,29 @@ export class UsersRepository {
   constructor(@InjectModel(User.name) private UserModel: UserModel) {}
 
   async findById(id: string): Promise<UserDocument | null> {
-    return this.UserModel.findById(id);
+    if (!isValidObjectId(id)) return null;
+    return this.UserModel.findOne({ _id: id, deleted: false });
   }
 
   async findByLogin(login: string): Promise<UserDocument | null> {
-    return this.UserModel.findOne({ login });
+    return this.UserModel.findOne({ login, deleted: false });
   }
 
   async findByEmail(email: string): Promise<UserDocument | null> {
-    return this.UserModel.findOne({ email });
+    return this.UserModel.findOne({ email, deleted: false });
   }
 
   async findByLoginOrEmail(loginOrEmail: string) {
     return this.UserModel.findOne({
       $or: [{ login: loginOrEmail }, { email: loginOrEmail }],
+      deleted: false,
     });
   }
 
   async findByConfirmationCode(code: string): Promise<UserDocument | null> {
     return this.UserModel.findOne({
       'emailConfirmation.confirmationCode': code,
+      deleted: false,
     });
   }
 

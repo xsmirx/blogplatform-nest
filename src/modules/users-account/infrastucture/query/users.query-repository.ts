@@ -16,7 +16,7 @@ export class UsersQueryRepository {
   public async findAll(
     query: GetUserListQueryParams,
   ): Promise<PaginatedViewDto<UserViewDto[]>> {
-    const queryDocument = this.UserModel.find();
+    const queryDocument = this.UserModel.find({ deleted: false });
     if (query.searchLoginTerm) {
       queryDocument.or([
         this.UserModel.where('login')
@@ -51,7 +51,7 @@ export class UsersQueryRepository {
   }
 
   public async findById(id: string): Promise<UserViewDto> {
-    const user = await this.UserModel.findById(id);
+    const user = await this.UserModel.findOne({ _id: id, deleted: false });
     if (!user)
       throw new DomainException({
         code: DomainExceptionCode.NotFound,

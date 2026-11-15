@@ -22,7 +22,6 @@ export class User {
     minLength: 1,
     maxLength: 64,
     required: true,
-    unique: true,
   })
   login: string;
 
@@ -31,7 +30,6 @@ export class User {
     minLength: 1,
     maxLength: 256,
     required: true,
-    unique: true,
     lowercase: true,
   })
   email: string;
@@ -41,6 +39,9 @@ export class User {
 
   @Prop({ type: EmailConfirmation, required: true })
   emailConfirmation: EmailConfirmation;
+
+  @Prop({ type: Boolean, required: true, default: false })
+  deleted: boolean;
 
   static createUnconfirmed({
     login,
@@ -64,6 +65,7 @@ export class User {
       confirmationCode,
       expirationDate,
     };
+    user.deleted = false;
     return user as UserDocument;
   }
 
@@ -85,6 +87,7 @@ export class User {
       confirmationCode: null,
       expirationDate: null,
     };
+    user.deleted = false;
     return user as UserDocument;
   }
 
@@ -117,6 +120,16 @@ export class User {
   public setPasswordHash(passwordHash: string) {
     this.passwordHash = passwordHash;
   }
+
+  public markAsDeleted() {
+    if (this.deleted) {
+      throw new DomainException({
+        code: DomainExceptionCode.NotFound,
+        message: 'User not found',
+      });
+    }
+    this.deleted = true;
+  }
 }
 
 export type UserDocument = HydratedDocument<WithTimestamps<User>>;
@@ -124,3 +137,11 @@ export type UserModel = Model<UserDocument> & typeof User;
 
 export const UserSchema = SchemaFactory.createForClass(User);
 UserSchema.loadClass(User);
+UserSchema.index(
+  { login: 1 },
+  { unique: true, partialFilterExpression: { deleted: false } },
+);
+UserSchema.index(
+  { email: 1 },
+  { unique: true, partialFilterExpression: { deleted: false } },
+);

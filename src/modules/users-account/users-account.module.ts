@@ -33,6 +33,7 @@ import { GetUserByIdQueryHandler } from './application/queries/get-user-by-id.qu
 import { GetAllUsersQueryHandler } from './application/queries/get-all-users.query.js';
 import { RegisterUserUseCase } from './application/usecases/register-user.usecase.js';
 import { CreateUserUseCase } from './application/usecases/create-user.usecase.js';
+import { DeleteUserUseCase } from './application/usecases/delete-user.usecase.js';
 
 @Module({
   imports: [
@@ -99,6 +100,7 @@ import { CreateUserUseCase } from './application/usecases/create-user.usecase.js
     UsersFactory,
     RegisterUserUseCase,
     CreateUserUseCase,
+    DeleteUserUseCase,
   ],
 })
 export class UsersAccountModule {}

@@ -29,6 +29,5 @@ import { EmailService } from './infrastucture/email.service.js';
     SendRegistrationEmailEventHandler,
     SendPasswordRecoveryEmailEventHandler,
   ],
-  exports: [EmailService],
 })
 export class NotificationsModule {}

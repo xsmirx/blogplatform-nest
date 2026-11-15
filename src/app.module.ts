@@ -8,6 +8,7 @@ import { BlogersPlatformModule } from './modules/blogers-platform/blogers-platfo
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER } from '@nestjs/core';
 import { DomainExceptionFilter } from './core/exceptions/filters/domain-exception.filter.js';
+import { CoreModule } from './core/core.module.js';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { DomainExceptionFilter } from './core/exceptions/filters/domain-exceptio
         dbName: config.get('MONGODB_DBNAME'),
       }),
     }),
+    CoreModule,
     UsersAccountModule,
     BlogersPlatformModule,
     TestingModule,

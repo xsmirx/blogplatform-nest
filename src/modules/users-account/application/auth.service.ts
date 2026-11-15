@@ -13,8 +13,6 @@ import { InjectModel } from '@nestjs/mongoose';
 import { PasswordRecoveryRepository } from '../infrastucture/password-recovery.repository.js';
 import { BcryptAdapter } from '../infrastucture/bcrypt.adapter.js';
 import { UserContextDto } from '../guargs/dto/user-context.dto.js';
-import { JwtService } from '@nestjs/jwt';
-import { ACCESS_TOKEN_SERVICE_INJECT_TOKEN } from '../constants/auth-tokens.inject-constants.js';
 
 @Injectable()
 export class AuthService {
@@ -27,16 +25,7 @@ export class AuthService {
     protected readonly bcryptAdapter: BcryptAdapter,
     protected readonly emailService: EmailService,
     protected readonly codeGenerator: ConfirmationCodeGenerator,
-    @Inject(ACCESS_TOKEN_SERVICE_INJECT_TOKEN)
-    protected readonly jwtService: JwtService,
   ) {}
-
-  async login(userId: string) {
-    const accessToken = this.jwtService.sign({
-      id: userId,
-    } satisfies UserContextDto);
-    return { accessToken };
-  }
 
   async validateUser(
     loginOrEmail: string,

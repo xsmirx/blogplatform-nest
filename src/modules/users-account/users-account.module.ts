@@ -26,6 +26,7 @@ import { PassportModule } from '@nestjs/passport';
 import { JwtStrategy } from './guargs/bearer/jwt.strategy.js';
 import { AuthQueryRepository } from './infrastucture/query/auth.query-repository.js';
 import { ThrottlerModule } from '@nestjs/throttler';
+import { LoginUserUseCase } from './application/usecases/login-user.usecase.js';
 
 @Module({
   imports: [
@@ -83,6 +84,8 @@ import { ThrottlerModule } from '@nestjs/throttler';
           },
         }),
     },
+
+    LoginUserUseCase,
   ],
 })
 export class UsersAccountModule {}

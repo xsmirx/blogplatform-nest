@@ -5,6 +5,7 @@ import {
   HttpCode,
   HttpStatus,
   Post,
+  Res,
   UseGuards,
 } from '@nestjs/common';
 import { CreateUserInputDto } from './input-dto/create-user.input-dto.js';
@@ -20,10 +21,14 @@ import { LoginViewDto } from './view-dto/login.view-dto.js';
 import { JwtAuthGuard } from '../guargs/bearer/jwt-auth.guard.js';
 import { AuthQueryRepository } from '../infrastucture/query/auth.query-repository.js';
 import { ThrottlerGuard } from '@nestjs/throttler';
+import { CommandBus } from '@nestjs/cqrs';
+import { LoginUserCommand } from '../application/usecases/login-user.usecase.js';
+import { type Response } from 'express';
 
 @Controller('auth')
 export class AuthController {
   constructor(
+    protected readonly commandBus: CommandBus,
     protected readonly authService: AuthService,
     protected readonly authQueryRepository: AuthQueryRepository,
   ) {}
@@ -34,9 +39,20 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   async login(
     @ExtractUserFromRequest() user: UserContextDto,
+    @Res({ passthrough: true }) res: Response,
   ): Promise<LoginViewDto> {
-    const result = await this.authService.login(user.id);
-    return { accessToken: result.accessToken };
+    const { accessToken, refreshToken } = await this.commandBus.execute(
+      new LoginUserCommand({ userId: user.id }),
+    );
+
+    res.cookie('refreshToken', refreshToken.token, {
+      httpOnly: true,
+      secure: true,
+      expires: refreshToken.expiresAt,
+      sameSite: 'lax',
+    });
+
+    return { accessToken };
   }
 
   @Post('password-recovery')

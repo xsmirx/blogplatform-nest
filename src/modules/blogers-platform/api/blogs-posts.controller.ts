@@ -12,7 +12,6 @@ import { PostsService } from '../application/posts.service.js';
 import { PostViewDTO } from './posts/view-dto/post.view-dto.js';
 import { PostsQueryRepository } from '../infrastucture/query/posts.query-repository.js';
 import { GetPostListQueryParams } from './posts/input-dto/post-list.input-dto.js';
-import { BlogsService } from '../application/blogs.service.js';
 import { BasicAuthGuard } from '../../../core/guards/basic/basic-auth.guard.js';
 import { ObjectIdValidationPipe } from '../../../core/pipes/object-id-validation-pipe.service.js';
 
@@ -20,7 +19,6 @@ import { ObjectIdValidationPipe } from '../../../core/pipes/object-id-validation
 export class BlogsPostsController {
   constructor(
     protected readonly postsService: PostsService,
-    protected readonly blogsQueryRepository: BlogsService,
     protected readonly postsQueryRepository: PostsQueryRepository,
   ) {}
 

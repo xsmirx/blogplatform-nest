@@ -1,7 +1,6 @@
 import { Module } from '@nestjs/common';
 import { BlogsController } from './api/blog/blogs.controller.js';
 import { BlogsQueryRepository } from './infrastucture/query/blogs.query-repository.js';
-import { BlogsService } from './application/blogs.service.js';
 import { BlogsRepository } from './infrastucture/blogs.repository.js';
 import { MongooseModule } from '@nestjs/mongoose';
 import { Blog, BlogSchema } from './domain/blog.model.js';
@@ -15,6 +14,11 @@ import { CommentsController } from './api/comments/comments.controller.js';
 import { PostsCommentsController } from './api/posts-comments.controller.js';
 import { Comment, CommentSchema } from './domain/comment.model.js';
 import { CommentsQueryRepository } from './infrastucture/query/comments.query-repository.js';
+import { GetAllBlogsQueryHandler } from './application/queries/get-all-blogs.query.js';
+import { GetBlogByIdQueryHandler } from './application/queries/get-blog-by-id.query.js';
+import { CreateBlogUseCase } from './application/usecases/create-blog.usecase.js';
+import { UpdateBlogUseCase } from './application/usecases/update-blog.usecase.js';
+import { DeleteBlogUseCase } from './application/usecases/delete-blog.usecase.js';
 
 @Module({
   imports: [
@@ -31,12 +35,18 @@ import { CommentsQueryRepository } from './infrastucture/query/comments.query-re
   ],
   providers: [
     BlogsQueryRepository,
-    BlogsService,
     BlogsRepository,
     PostsQueryRepository,
     PostsService,
     PostsRepository,
     CommentsQueryRepository,
+
+    GetAllBlogsQueryHandler,
+    GetBlogByIdQueryHandler,
+
+    CreateBlogUseCase,
+    UpdateBlogUseCase,
+    DeleteBlogUseCase,
   ],
 })
 export class BlogersPlatformModule {}

@@ -11,37 +11,47 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
+import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { CreatePostInputDTO } from './input-dto/create-post.input-dto.js';
 import { UpdatePostInputDTO } from './input-dto/update-post.input-dto.js';
 import { GetPostListQueryParams } from './input-dto/post-list.input-dto.js';
-import { PostsService } from '../../application/posts.service.js';
-import { PostsQueryRepository } from '../../infrastucture/query/posts.query-repository.js';
-import { PostViewDTO } from './view-dto/post.view-dto.js';
 import { ObjectIdValidationPipe } from '../../../../core/pipes/object-id-validation-pipe.service.js';
 import { BasicAuthGuard } from '../../../../core/guards/basic/basic-auth.guard.js';
+import { GetAllPostsQuery } from '../../application/queries/get-all-posts.query.js';
+import { GetPostByIdQuery } from '../../application/queries/get-post-by-id.query.js';
+import { CreatePostCommand } from '../../application/usecases/create-post.usecase.js';
+import { UpdatePostCommand } from '../../application/usecases/update-post.usecase.js';
+import { DeletePostCommand } from '../../application/usecases/delete-post.usecase.js';
 
 @Controller('posts')
 export class PostsController {
   constructor(
-    protected readonly postsQueryRepository: PostsQueryRepository,
-    protected readonly postsService: PostsService,
+    protected readonly queryBus: QueryBus,
+    protected readonly commandBus: CommandBus,
   ) {}
 
   @Get()
   async getAllPosts(@Query() query: GetPostListQueryParams) {
-    return await this.postsQueryRepository.getAll(query);
+    return await this.queryBus.execute(new GetAllPostsQuery(query));
   }
 
   @Get(':id')
   async getPost(@Param('id', ObjectIdValidationPipe) id: string) {
-    return await this.postsQueryRepository.get(id);
+    return await this.queryBus.execute(new GetPostByIdQuery(id));
   }
 
   @Post()
   @UseGuards(BasicAuthGuard)
   async createPost(@Body() body: CreatePostInputDTO) {
-    const post = await this.postsService.create(body);
-    return PostViewDTO.mapToView(post);
+    const { id } = await this.commandBus.execute(
+      new CreatePostCommand({
+        title: body.title,
+        shortDescription: body.shortDescription,
+        content: body.content,
+        blogId: body.blogId,
+      }),
+    );
+    return await this.queryBus.execute(new GetPostByIdQuery(id));
   }
 
   @Put(':id')
@@ -51,13 +61,21 @@ export class PostsController {
     @Param('id', ObjectIdValidationPipe) id: string,
     @Body() body: UpdatePostInputDTO,
   ) {
-    await this.postsService.update(id, body);
+    await this.commandBus.execute(
+      new UpdatePostCommand({
+        postId: id,
+        title: body.title,
+        shortDescription: body.shortDescription,
+        content: body.content,
+        blogId: body.blogId,
+      }),
+    );
   }
 
   @Delete(':id')
   @UseGuards(BasicAuthGuard)
   @HttpCode(HttpStatus.NO_CONTENT)
   async deletePost(@Param('id', ObjectIdValidationPipe) id: string) {
-    return await this.postsService.delete(id);
+    await this.commandBus.execute(new DeletePostCommand({ postId: id }));
   }
 }

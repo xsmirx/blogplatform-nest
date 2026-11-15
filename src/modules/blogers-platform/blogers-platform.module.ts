@@ -5,7 +5,6 @@ import { BlogsRepository } from './infrastucture/blogs.repository.js';
 import { MongooseModule } from '@nestjs/mongoose';
 import { Blog, BlogSchema } from './domain/blog.model.js';
 import { PostsController } from './api/posts/posts.controller.js';
-import { PostsService } from './application/posts.service.js';
 import { PostsQueryRepository } from './infrastucture/query/posts.query-repository.js';
 import { PostsRepository } from './infrastucture/posts.repository.js';
 import { BlogsPostsController } from './api/blogs-posts.controller.js';
@@ -19,6 +18,11 @@ import { GetBlogByIdQueryHandler } from './application/queries/get-blog-by-id.qu
 import { CreateBlogUseCase } from './application/usecases/create-blog.usecase.js';
 import { UpdateBlogUseCase } from './application/usecases/update-blog.usecase.js';
 import { DeleteBlogUseCase } from './application/usecases/delete-blog.usecase.js';
+import { GetAllPostsQueryHandler } from './application/queries/get-all-posts.query.js';
+import { GetPostByIdQueryHandler } from './application/queries/get-post-by-id.query.js';
+import { CreatePostUseCase } from './application/usecases/create-post.usecase.js';
+import { UpdatePostUseCase } from './application/usecases/update-post.usecase.js';
+import { DeletePostUseCase } from './application/usecases/delete-post.usecase.js';
 import { UsersAccountModule } from '../users-account/users-account.module.js';
 
 @Module({
@@ -39,16 +43,20 @@ import { UsersAccountModule } from '../users-account/users-account.module.js';
     BlogsQueryRepository,
     BlogsRepository,
     PostsQueryRepository,
-    PostsService,
     PostsRepository,
     CommentsQueryRepository,
 
     GetAllBlogsQueryHandler,
     GetBlogByIdQueryHandler,
+    GetAllPostsQueryHandler,
+    GetPostByIdQueryHandler,
 
     CreateBlogUseCase,
     UpdateBlogUseCase,
     DeleteBlogUseCase,
+    CreatePostUseCase,
+    UpdatePostUseCase,
+    DeletePostUseCase,
   ],
 })
 export class BlogersPlatformModule {}

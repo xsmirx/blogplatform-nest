@@ -7,19 +7,20 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
+import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { CreatePostForBlogInputDTO } from './posts/input-dto/create-post.input-dto.js';
-import { PostsService } from '../application/posts.service.js';
-import { PostViewDTO } from './posts/view-dto/post.view-dto.js';
-import { PostsQueryRepository } from '../infrastucture/query/posts.query-repository.js';
 import { GetPostListQueryParams } from './posts/input-dto/post-list.input-dto.js';
 import { BasicAuthGuard } from '../../../core/guards/basic/basic-auth.guard.js';
 import { ObjectIdValidationPipe } from '../../../core/pipes/object-id-validation-pipe.service.js';
+import { GetAllPostsQuery } from '../application/queries/get-all-posts.query.js';
+import { GetPostByIdQuery } from '../application/queries/get-post-by-id.query.js';
+import { CreatePostCommand } from '../application/usecases/create-post.usecase.js';
 
 @Controller('blogs/:blogId/posts')
 export class BlogsPostsController {
   constructor(
-    protected readonly postsService: PostsService,
-    protected readonly postsQueryRepository: PostsQueryRepository,
+    protected readonly queryBus: QueryBus,
+    protected readonly commandBus: CommandBus,
   ) {}
 
   @Get()
@@ -28,7 +29,7 @@ export class BlogsPostsController {
     @Query() query: GetPostListQueryParams,
   ) {
     query.blogId = blogId;
-    return await this.postsQueryRepository.getAll(query);
+    return await this.queryBus.execute(new GetAllPostsQuery(query));
   }
 
   @Post()
@@ -37,7 +38,14 @@ export class BlogsPostsController {
     @Param('blogId', ObjectIdValidationPipe) blogId: string,
     @Body() body: CreatePostForBlogInputDTO,
   ) {
-    const post = await this.postsService.create({ ...body, blogId });
-    return PostViewDTO.mapToView(post);
+    const { id } = await this.commandBus.execute(
+      new CreatePostCommand({
+        title: body.title,
+        shortDescription: body.shortDescription,
+        content: body.content,
+        blogId,
+      }),
+    );
+    return await this.queryBus.execute(new GetPostByIdQuery(id));
   }
 }

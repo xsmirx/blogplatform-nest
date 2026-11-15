@@ -36,20 +36,6 @@ export class AuthService {
     return { id: user.id };
   }
 
-  async confirmEmail(code: string) {
-    const user = await this.usersRepository.findByConfirmationCode(code);
-    if (!user)
-      throw new DomainException({
-        code: DomainExceptionCode.ValidationError,
-        message: 'Validation failed',
-        extensions: [{ key: 'code', message: 'Code is wrong' }],
-      });
-
-    user.confirmEmail();
-
-    await this.usersRepository.save(user);
-  }
-
   async resendRegistrationEmail(email: string) {
     const user = await this.usersRepository.findByEmail(email);
     if (!user)

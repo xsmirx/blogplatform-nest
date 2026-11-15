@@ -27,6 +27,7 @@ import { GetMeQuery } from '../application/queries/get-me.query.js';
 import { RegisterUserCommand } from '../application/usecases/register-user.usecase.js';
 import { RecoverPasswordCommand } from '../application/usecases/recover-password.usecase.js';
 import { SetNewPasswordCommand } from '../application/usecases/set-new-password.usecase.js';
+import { ConfirmRegistrationCommand } from '../application/usecases/confirm-registration.usecase.js';
 
 @Controller('auth')
 export class AuthController {
@@ -85,7 +86,9 @@ export class AuthController {
   async registrationConfirmation(
     @Body() body: RegistrationConfirmationInputDto,
   ) {
-    await this.authService.confirmEmail(body.code);
+    await this.commandBus.execute(
+      new ConfirmRegistrationCommand({ code: body.code }),
+    );
   }
 
   @Post('registration')

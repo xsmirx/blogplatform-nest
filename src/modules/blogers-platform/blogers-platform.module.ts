@@ -19,9 +19,11 @@ import { GetBlogByIdQueryHandler } from './application/queries/get-blog-by-id.qu
 import { CreateBlogUseCase } from './application/usecases/create-blog.usecase.js';
 import { UpdateBlogUseCase } from './application/usecases/update-blog.usecase.js';
 import { DeleteBlogUseCase } from './application/usecases/delete-blog.usecase.js';
+import { UsersAccountModule } from '../users-account/users-account.module.js';
 
 @Module({
   imports: [
+    UsersAccountModule,
     MongooseModule.forFeature([{ name: Blog.name, schema: BlogSchema }]),
     MongooseModule.forFeature([{ name: Post.name, schema: PostSchema }]),
     MongooseModule.forFeature([{ name: Comment.name, schema: CommentSchema }]),

@@ -106,5 +106,6 @@ import { ResendRegistrationEmailUseCase } from './application/usecases/resend-re
     ConfirmRegistrationUseCase,
     ResendRegistrationEmailUseCase,
   ],
+  exports: [PassportModule],
 })
 export class UsersAccountModule {}

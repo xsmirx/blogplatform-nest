@@ -1,5 +1,11 @@
 import { expect } from 'vitest';
-import type { APIErrorResult, UserInputModel } from './data.js';
+import type {
+  APIErrorResult,
+  BlogInputModel,
+  BlogPostInputModel,
+  LikeStatus,
+  UserInputModel,
+} from './data.js';
 
 /**
  * Ожидаемая форма h05.db.UserViewModel.
@@ -23,6 +29,68 @@ export function expectedMeView(
     userId: userId ?? expect.any(String),
     login: dto.login,
     email: dto.email,
+  };
+}
+
+/** h03.BlogViewModel. Только что созданный блог — без подписки. */
+export function expectedBlogView(dto: BlogInputModel) {
+  return {
+    id: expect.any(String),
+    name: dto.name,
+    description: dto.description,
+    websiteUrl: dto.websiteUrl,
+    createdAt: expect.any(String),
+    isMembership: false,
+  };
+}
+
+/** h12.ExtendedLikesInfoViewModel без лайков. */
+export function expectedEmptyExtendedLikesInfo(myStatus: LikeStatus = 'None') {
+  return {
+    likesCount: 0,
+    dislikesCount: 0,
+    myStatus,
+    newestLikes: [],
+  };
+}
+
+/** h12.PostViewModel только что созданного поста. */
+export function expectedPostView(
+  dto: BlogPostInputModel,
+  blog: { id: string; name: string },
+) {
+  return {
+    id: expect.any(String),
+    title: dto.title,
+    shortDescription: dto.shortDescription,
+    content: dto.content,
+    blogId: blog.id,
+    blogName: blog.name,
+    createdAt: expect.any(String),
+    extendedLikesInfo: expectedEmptyExtendedLikesInfo(),
+  };
+}
+
+/** h11.LikesInfoViewModel без лайков. */
+export function expectedEmptyLikesInfo(myStatus: LikeStatus = 'None') {
+  return {
+    likesCount: 0,
+    dislikesCount: 0,
+    myStatus,
+  };
+}
+
+/** h11.CommentViewModel только что созданного комментария. */
+export function expectedCommentView(
+  content: string,
+  commentator: { userId: string; userLogin: string },
+) {
+  return {
+    id: expect.any(String),
+    content,
+    commentatorInfo: commentator,
+    createdAt: expect.any(String),
+    likesInfo: expectedEmptyLikesInfo(),
   };
 }
 

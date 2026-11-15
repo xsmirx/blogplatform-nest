@@ -15,6 +15,8 @@ import {
   expectErrorsForFields,
   expectJwtShape,
 } from '../../helpers/expected.js';
+import { decodeJwtPayload, findCookie } from '../../helpers/cookies.js';
+import { TOKEN_TTL_SEC } from '../../setup/constants.js';
 
 describe('POST /auth/login — вход в систему', () => {
   let ctx: TestAppContext;
@@ -98,6 +100,93 @@ describe('POST /auth/login — вход в систему', () => {
       );
 
       await auth.me(token).expect(200);
+    });
+  });
+
+  describe('200 — refreshToken в cookie (h15)', () => {
+    // Swagger: «JWT refreshToken in cookie (http-only, secure)
+    // (expired after 24 hours)».
+    it('устанавливает cookie refreshToken', async () => {
+      const response = await auth
+        .login({ loginOrEmail: user.login, password: user.password })
+        .expect(200);
+
+      const cookie = findCookie(response, 'refreshToken');
+
+      expect(cookie).toBeDefined();
+      expect(cookie!.value.length).toBeGreaterThan(0);
+    });
+
+    it('cookie помечена как HttpOnly', async () => {
+      const response = await auth
+        .login({ loginOrEmail: user.login, password: user.password })
+        .expect(200);
+
+      expect(findCookie(response, 'refreshToken')?.attributes.httponly).toBe(
+        true,
+      );
+    });
+
+    it('cookie помечена как Secure', async () => {
+      const response = await auth
+        .login({ loginOrEmail: user.login, password: user.password })
+        .expect(200);
+
+      expect(findCookie(response, 'refreshToken')?.attributes.secure).toBe(
+        true,
+      );
+    });
+
+    it('refreshToken похож на JWT', async () => {
+      const response = await auth
+        .login({ loginOrEmail: user.login, password: user.password })
+        .expect(200);
+
+      expectJwtShape(findCookie(response, 'refreshToken')?.value);
+    });
+
+    it('refreshToken выдаётся сроком на 24 часа', async () => {
+      const response = await auth
+        .login({ loginOrEmail: user.login, password: user.password })
+        .expect(200);
+
+      const { iat, exp } = decodeJwtPayload<{ iat: number; exp: number }>(
+        findCookie(response, 'refreshToken')!.value,
+      );
+
+      expect(exp - iat).toBe(TOKEN_TTL_SEC.refresh);
+    });
+
+    it('refreshToken отличается от accessToken', async () => {
+      const response = await auth
+        .login({ loginOrEmail: user.login, password: user.password })
+        .expect(200);
+
+      expect(findCookie(response, 'refreshToken')?.value).not.toBe(
+        (response.body as LoginSuccessViewModel).accessToken,
+      );
+    });
+
+    it('refreshToken не принимается вместо accessToken в GET /auth/me', async () => {
+      const response = await auth
+        .login({ loginOrEmail: user.login, password: user.password })
+        .expect(200);
+
+      await auth.me(findCookie(response, 'refreshToken')!.value).expect(401);
+    });
+
+    it('при 401 cookie refreshToken не устанавливается', async () => {
+      const response = await auth
+        .login({ loginOrEmail: user.login, password: 'wrong-password' })
+        .expect(401);
+
+      expect(findCookie(response, 'refreshToken')).toBeUndefined();
+    });
+
+    it('при 400 cookie refreshToken не устанавливается', async () => {
+      const response = await auth.login({}).expect(400);
+
+      expect(findCookie(response, 'refreshToken')).toBeUndefined();
     });
   });
 

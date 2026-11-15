@@ -1,6 +1,17 @@
 import type { HttpRequest, TestAppContext } from '../setup/init-app.js';
 import { PATHS } from '../setup/constants.js';
-import type { LoginSuccessViewModel, UserInputModel } from './data.js';
+import {
+  makeUserDto,
+  type LoginSuccessViewModel,
+  type MeViewModel,
+  type UserInputModel,
+} from './data.js';
+
+export type LoggedInUser = {
+  userId: string;
+  login: string;
+  token: string;
+};
 
 /**
  * Обёртка над HTTP-вызовами модуля Auth.
@@ -72,6 +83,24 @@ export class AuthTestManager {
   ): Promise<string> {
     const response = await this.login({ loginOrEmail, password }).expect(200);
     return (response.body as LoginSuccessViewModel).accessToken;
+  }
+
+  /**
+   * Регистрирует и подтверждает пользователя makeUserDto(index), логинит его
+   * и возвращает всё, что нужно для Bearer-запросов и проверок commentatorInfo /
+   * newestLikes.
+   */
+  async createUserWithToken(index: number): Promise<LoggedInUser> {
+    const dto = makeUserDto(index);
+    await this.registerAndConfirm(dto);
+    const token = await this.loginAndGetToken(dto.login, dto.password);
+    const me = await this.me(token).expect(200);
+
+    return {
+      userId: (me.body as MeViewModel).userId,
+      login: dto.login,
+      token,
+    };
   }
 
   /** Запрос восстановления пароля + возврат кода из письма. */

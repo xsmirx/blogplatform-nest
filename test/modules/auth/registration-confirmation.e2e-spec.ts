@@ -162,6 +162,5 @@ describe('POST /auth/registration-confirmation — подтверждение р
 
       expectErrorsForFields(response.body, ['code']);
     });
-
   });
 });

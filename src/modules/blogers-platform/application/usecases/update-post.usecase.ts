@@ -36,7 +36,7 @@ export class UpdatePostUseCase implements ICommandHandler<UpdatePostCommand> {
     const blog = await this.blogsRepository.findById(command.dto.blogId);
     if (!blog)
       throw new DomainException({
-        code: DomainExceptionCode.NotFound,
+        code: DomainExceptionCode.BlogNotFound,
         message: 'Blog not found',
       });
 

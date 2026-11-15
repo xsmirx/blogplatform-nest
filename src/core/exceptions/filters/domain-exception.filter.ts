@@ -36,6 +36,7 @@ export class DomainExceptionFilter implements ExceptionFilter {
       case DomainExceptionCode.Forbidden:
         return HttpStatus.FORBIDDEN;
       case DomainExceptionCode.NotFound:
+      case DomainExceptionCode.BlogNotFound:
         return HttpStatus.NOT_FOUND;
       case DomainExceptionCode.Unauthorized:
         return HttpStatus.UNAUTHORIZED;
@@ -63,6 +64,7 @@ export class DomainExceptionFilter implements ExceptionFilter {
       case DomainExceptionCode.PasswordRecoveryCodeExpired:
       case DomainExceptionCode.Forbidden:
       case DomainExceptionCode.NotFound:
+      case DomainExceptionCode.BlogNotFound:
       case DomainExceptionCode.Unauthorized:
       case DomainExceptionCode.InternalServerError:
         return;

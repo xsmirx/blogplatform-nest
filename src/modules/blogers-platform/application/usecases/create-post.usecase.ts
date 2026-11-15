@@ -31,9 +31,8 @@ export class CreatePostUseCase implements ICommandHandler<CreatePostCommand> {
     const blog = await this.blogsRepository.findById(command.dto.blogId);
     if (!blog)
       throw new DomainException({
-        code: DomainExceptionCode.BadRequest,
+        code: DomainExceptionCode.BlogNotFound,
         message: 'Blog not found',
-        extensions: [{ key: 'blogId', message: 'Blog with blogId not found' }],
       });
 
     const post = this.PostModel.creeateInstance({

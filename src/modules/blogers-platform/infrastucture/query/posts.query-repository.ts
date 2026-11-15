@@ -1,10 +1,12 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Post, type PostModel } from '../../domain/post.model.js';
 import { GetPostListQueryParams } from '../../api/posts/input-dto/post-list.input-dto.js';
 import { PaginatedViewDto } from '../../../../core/dto/base.paginated.view-dto.js';
 import { PostViewDTO } from '../../api/posts/view-dto/post.view-dto.js';
 import { Blog, type BlogModel } from '../../domain/blog.model.js';
+import { DomainException } from '../../../../core/exceptions/domain-exception.js';
+import { DomainExceptionCode } from '../../../../core/exceptions/domain-exception-codes.js';
 
 @Injectable()
 export class PostsQueryRepository {
@@ -18,7 +20,11 @@ export class PostsQueryRepository {
   ): Promise<PaginatedViewDto<PostViewDTO[]>> {
     if (query.blogId) {
       const blog = await this.BlogModel.findById(query.blogId);
-      if (!blog) throw new NotFoundException();
+      if (!blog)
+        throw new DomainException({
+          code: DomainExceptionCode.NotFound,
+          message: 'Blog not found',
+        });
     }
 
     const queryDocument = this.PostModel.find();
@@ -50,7 +56,11 @@ export class PostsQueryRepository {
 
   public async get(id: string): Promise<PostViewDTO> {
     const post = await this.PostModel.findById(id);
-    if (!post) throw new NotFoundException();
+    if (!post)
+      throw new DomainException({
+        code: DomainExceptionCode.NotFound,
+        message: 'Post not found',
+      });
     return PostViewDTO.mapToView(post);
   }
 }

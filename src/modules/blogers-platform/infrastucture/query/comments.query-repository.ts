@@ -1,9 +1,11 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { PaginatedViewDto } from '../../../../core/dto/base.paginated.view-dto.js';
 import { Comment, type CommentModel } from '../../domain/comment.model.js';
 import { CommentViewDTO } from '../../api/comments/view-dto/comment.view-dto.js';
 import { GetCommentListQueryParams } from '../../api/comments/input-dto/comment-list.input-dto.js';
+import { DomainException } from '../../../../core/exceptions/domain-exception.js';
+import { DomainExceptionCode } from '../../../../core/exceptions/domain-exception-codes.js';
 
 @Injectable()
 export class CommentsQueryRepository {
@@ -43,7 +45,11 @@ export class CommentsQueryRepository {
 
   public async get(id: string): Promise<CommentViewDTO> {
     const comment = await this.CommentModel.findById(id);
-    if (!comment) throw new NotFoundException();
+    if (!comment)
+      throw new DomainException({
+        code: DomainExceptionCode.NotFound,
+        message: 'Comment not found',
+      });
     return CommentViewDTO.mapToView(comment);
   }
 }

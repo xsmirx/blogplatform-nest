@@ -1,9 +1,11 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { GetBlogListQueryParams } from '../../api/blog/input-dto/blog-list.input-dto.js';
 import { InjectModel } from '@nestjs/mongoose';
 import { Blog, type BlogModel } from '../../domain/blog.model.js';
 import { BlogViewDTO } from '../../api/blog/view-dto/blog.view-dto.js';
 import { PaginatedViewDto } from '../../../../core/dto/base.paginated.view-dto.js';
+import { DomainException } from '../../../../core/exceptions/domain-exception.js';
+import { DomainExceptionCode } from '../../../../core/exceptions/domain-exception-codes.js';
 
 @Injectable()
 export class BlogsQueryRepository {
@@ -45,7 +47,11 @@ export class BlogsQueryRepository {
 
   public async get(id: string): Promise<BlogViewDTO> {
     const blog = await this.BlogModel.findById(id);
-    if (!blog) throw new NotFoundException();
+    if (!blog)
+      throw new DomainException({
+        code: DomainExceptionCode.NotFound,
+        message: 'Blog not found',
+      });
     return BlogViewDTO.mapToView(blog);
   }
 }

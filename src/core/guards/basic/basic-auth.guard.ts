@@ -1,12 +1,9 @@
-import {
-  CanActivate,
-  ExecutionContext,
-  Injectable,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Observable } from 'rxjs';
 import { Request } from 'express';
+import { DomainException } from '../../exceptions/domain-exception.js';
+import { DomainExceptionCode } from '../../exceptions/domain-exception-codes.js';
 
 @Injectable()
 export class BasicAuthGuard implements CanActivate {
@@ -19,7 +16,10 @@ export class BasicAuthGuard implements CanActivate {
     const authHeader = request.headers.authorization;
 
     if (!authHeader || !authHeader.startsWith('Basic ')) {
-      throw new UnauthorizedException();
+      throw new DomainException({
+        code: DomainExceptionCode.Unauthorized,
+        message: 'Unauthorized',
+      });
     }
 
     const base64Credentials = authHeader.split(' ')[1];
@@ -30,7 +30,10 @@ export class BasicAuthGuard implements CanActivate {
     const validPassword = this.configService.get('BASIC_AUTH_PASSWORD');
 
     if (!(username === validUserName && password === validPassword)) {
-      throw new UnauthorizedException();
+      throw new DomainException({
+        code: DomainExceptionCode.Unauthorized,
+        message: 'Unauthorized',
+      });
     }
 
     return true;

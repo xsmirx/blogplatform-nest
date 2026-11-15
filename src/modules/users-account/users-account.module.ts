@@ -2,7 +2,6 @@ import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { User, UserSchema } from './domain/user.entity.js';
 import { UsersRepository } from './infrastucture/users.repository.js';
-import { UserService } from './application/user.service.js';
 import { UsersController } from './api/users.controller.js';
 import { BcryptAdapter } from './infrastucture/bcrypt.adapter.js';
 import { UsersQueryRepository } from './infrastucture/query/users.query-repository.js';
@@ -37,6 +36,7 @@ import { DeleteUserUseCase } from './application/usecases/delete-user.usecase.js
 import { RecoverPasswordUseCase } from './application/usecases/recover-password.usecase.js';
 import { SetNewPasswordUseCase } from './application/usecases/set-new-password.usecase.js';
 import { ConfirmRegistrationUseCase } from './application/usecases/confirm-registration.usecase.js';
+import { ResendRegistrationEmailUseCase } from './application/usecases/resend-registration-email.usecase.js';
 
 @Module({
   imports: [
@@ -64,7 +64,6 @@ import { ConfirmRegistrationUseCase } from './application/usecases/confirm-regis
   providers: [
     LocalStrategy,
     JwtStrategy,
-    UserService,
     UsersRepository,
     UsersQueryRepository,
     PasswordRecoveryRepository,
@@ -107,6 +106,7 @@ import { ConfirmRegistrationUseCase } from './application/usecases/confirm-regis
     RecoverPasswordUseCase,
     SetNewPasswordUseCase,
     ConfirmRegistrationUseCase,
+    ResendRegistrationEmailUseCase,
   ],
 })
 export class UsersAccountModule {}

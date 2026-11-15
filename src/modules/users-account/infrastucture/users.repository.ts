@@ -34,12 +34,6 @@ export class UsersRepository {
     });
   }
 
-  async delete(id: string) {
-    if (!isValidObjectId(id)) return false;
-    const result = await this.UserModel.findByIdAndDelete(id);
-    return result !== null;
-  }
-
   async save(user: UserDocument) {
     await user.save();
   }

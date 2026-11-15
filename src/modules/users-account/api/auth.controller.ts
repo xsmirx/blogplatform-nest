@@ -12,7 +12,6 @@ import { CreateUserInputDto } from './input-dto/create-user.input-dto.js';
 import { RegistrationConfirmationInputDto } from './input-dto/registration-confirmation.input-dto.js';
 import { RegistrationEmailResendingInputDto } from './input-dto/registration-email-resending.input-dto.js';
 import { PasswordRecoveryInputDto } from './input-dto/password-recovery.input-dto.js';
-import { AuthService } from '../application/auth.service.js';
 import { NewPasswordInputDto } from './input-dto/new-password.input-dto.js';
 import { LocalAuthGuard } from '../guargs/local/local-auth.guard.js';
 import { ExtractUserFromRequest } from '../decorators/extract-user-from-request.decorator.js';
@@ -28,13 +27,13 @@ import { RegisterUserCommand } from '../application/usecases/register-user.useca
 import { RecoverPasswordCommand } from '../application/usecases/recover-password.usecase.js';
 import { SetNewPasswordCommand } from '../application/usecases/set-new-password.usecase.js';
 import { ConfirmRegistrationCommand } from '../application/usecases/confirm-registration.usecase.js';
+import { ResendRegistrationEmailCommand } from '../application/usecases/resend-registration-email.usecase.js';
 
 @Controller('auth')
 export class AuthController {
   constructor(
     protected readonly queryBus: QueryBus,
     protected readonly commandBus: CommandBus,
-    protected readonly authService: AuthService,
   ) {}
 
   @Post('login')
@@ -110,7 +109,9 @@ export class AuthController {
   async registrationEmailResending(
     @Body() body: RegistrationEmailResendingInputDto,
   ) {
-    await this.authService.resendRegistrationEmail(body.email);
+    await this.commandBus.execute(
+      new ResendRegistrationEmailCommand({ email: body.email }),
+    );
   }
 
   @Get('me')

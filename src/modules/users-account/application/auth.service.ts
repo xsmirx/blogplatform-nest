@@ -1,21 +1,13 @@
 import { Injectable } from '@nestjs/common';
-import { UserService } from './user.service.js';
 import { UsersRepository } from '../infrastucture/users.repository.js';
-import { DomainException } from '../../../core/exceptions/domain-exception.js';
-import { DomainExceptionCode } from '../../../core/exceptions/domain-exception-codes.js';
-import { EmailService } from '../../notifications/infrastucture/email.service.js';
-import { ConfirmationCodeGenerator } from './confirmation-code.generator.js';
 import { BcryptAdapter } from '../infrastucture/bcrypt.adapter.js';
 import { UserContextDto } from '../guargs/dto/user-context.dto.js';
 
 @Injectable()
 export class AuthService {
   constructor(
-    protected readonly userService: UserService,
     protected readonly usersRepository: UsersRepository,
     protected readonly bcryptAdapter: BcryptAdapter,
-    protected readonly emailService: EmailService,
-    protected readonly codeGenerator: ConfirmationCodeGenerator,
   ) {}
 
   async validateUser(
@@ -34,32 +26,5 @@ export class AuthService {
       return null;
     }
     return { id: user.id };
-  }
-
-  async resendRegistrationEmail(email: string) {
-    const user = await this.usersRepository.findByEmail(email);
-    if (!user)
-      throw new DomainException({
-        code: DomainExceptionCode.ValidationError,
-        message: 'Validation failed',
-        extensions: [{ key: 'email', message: 'User with email not found' }],
-      });
-    if (user.emailConfirmation.isConfirmed)
-      throw new DomainException({
-        code: DomainExceptionCode.ValidationError,
-        message: 'Validation failed',
-        extensions: [{ key: 'email', message: 'Email already confirmed' }],
-      });
-
-    const { confirmationCode, expirationDate } =
-      this.codeGenerator.generateEmailConfirmationCode();
-    user.setConfirmationCode(confirmationCode, expirationDate);
-
-    await this.usersRepository.save(user);
-
-    await this.emailService.sendRegistrationConfirmation(
-      user.email,
-      confirmationCode,
-    );
   }
 }

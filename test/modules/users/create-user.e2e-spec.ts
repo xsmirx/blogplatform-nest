@@ -89,6 +89,16 @@ describe('POST /users — создание пользователя админо
         .expect(201);
     });
 
+    it('не отправляет письмо подтверждения регистрации', async () => {
+      // Письмо уходит только при самостоятельной регистрации
+      // (POST /auth/registration); админ создаёт уже подтверждённого.
+      await users.create(makeUserDto(1)).expect(201);
+
+      expect(
+        ctx.emailService.sendRegistrationConfirmation,
+      ).not.toHaveBeenCalled();
+    });
+
     it('принимает login с символами _ и -', async () => {
       await users
         .create({

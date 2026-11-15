@@ -44,7 +44,7 @@ describe('Интеграция Users ↔ Auth', () => {
   });
 
   describe('пользователь, созданный админом (POST /users)', () => {
-    it('может залогиниться до подтверждения email', async () => {
+    it('может сразу залогиниться (без писем и подтверждений)', async () => {
       const dto = makeUserDto(1);
       await users.createAndGet(dto);
 
@@ -85,37 +85,44 @@ describe('Интеграция Users ↔ Auth', () => {
       expectErrorsForFields(response.body, ['email']);
     });
 
-    it('при создании получает письмо подтверждения, как при регистрации', async () => {
+    it('при создании письмо подтверждения НЕ отправляется', async () => {
       const dto = makeUserDto(1);
       await users.createAndGet(dto);
 
-      expect(ctx.emailService.registrationCodesFor(dto.email)).toHaveLength(1);
+      expect(
+        ctx.emailService.sendRegistrationConfirmation,
+      ).not.toHaveBeenCalled();
+      expect(ctx.emailService.registrationCodesFor(dto.email)).toEqual([]);
     });
 
-    it('переотправка письма подтверждения для него — 204, приходит новый код', async () => {
+    it('создаётся сразу подтверждённым: переотправка письма — 400 по полю email', async () => {
       const dto = makeUserDto(1);
       await users.createAndGet(dto);
-      const firstCode = ctx.emailService.lastRegistrationCodeFor(dto.email);
-
-      await auth.resendRegistrationEmail({ email: dto.email }).expect(204);
-
-      const codes = ctx.emailService.registrationCodesFor(dto.email);
-      expect(codes).toHaveLength(2);
-      expect(codes[1]).not.toBe(firstCode);
-    });
-
-    it('подтверждается кодом из письма, после чего переотправка — 400', async () => {
-      const dto = makeUserDto(1);
-      await users.createAndGet(dto);
-      const code = ctx.emailService.lastRegistrationCodeFor(dto.email);
-
-      await auth.confirmRegistration({ code }).expect(204);
 
       const response = await auth
         .resendRegistrationEmail({ email: dto.email })
         .expect(400);
 
       expectErrorsForFields(response.body, ['email']);
+      expect(
+        ctx.emailService.sendRegistrationConfirmation,
+      ).not.toHaveBeenCalled();
+    });
+
+    it('создание нескольких пользователей админом не шлёт ни одного письма', async () => {
+      await users.createMany(3);
+
+      expect(ctx.emailService.registrationEmails).toEqual([]);
+    });
+
+    it('создание админом не влияет на письма самостоятельно зарегистрированных', async () => {
+      const selfRegistered = makeUserDto(1);
+      await auth.registration(selfRegistered).expect(204);
+      await users.createAndGet(makeUserDto(2));
+
+      expect(ctx.emailService.registrationEmails).toEqual([
+        { email: selfRegistered.email, code: expect.any(String) },
+      ]);
     });
   });
 
@@ -144,6 +151,16 @@ describe('Интеграция Users ↔ Auth', () => {
         .expect(400);
 
       expectErrorsForFields(response.body, ['login']);
+    });
+
+    it('получает ровно одно письмо подтверждения', async () => {
+      const dto = makeUserDto(1);
+      await auth.registration(dto).expect(204);
+
+      expect(
+        ctx.emailService.sendRegistrationConfirmation,
+      ).toHaveBeenCalledTimes(1);
+      expect(ctx.emailService.registrationCodesFor(dto.email)).toHaveLength(1);
     });
   });
 

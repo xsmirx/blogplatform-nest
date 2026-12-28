@@ -11,9 +11,7 @@ export class GetAllPostsQuery extends Query<PaginatedViewDto<PostViewDTO[]>> {
 }
 
 @QueryHandler(GetAllPostsQuery)
-export class GetAllPostsQueryHandler
-  implements IQueryHandler<GetAllPostsQuery>
-{
+export class GetAllPostsQueryHandler implements IQueryHandler<GetAllPostsQuery> {
   constructor(protected readonly postsQueryRepository: PostsQueryRepository) {}
   async execute(
     query: GetAllPostsQuery,

@@ -17,7 +17,10 @@ export class CommentatorInfo {
 
 @Schema({ _id: false })
 export class LikesInfo {
-  likeesCount: number;
+  @Prop({ type: Number, default: 0 })
+  likesCount: number;
+
+  @Prop({ type: Number, default: 0 })
   dislikesCount: number;
 }
 
@@ -38,13 +41,21 @@ export class Comment {
   static createInstance({
     content,
     postId,
-    commentatorInfo: { userId, userLogin },
-  }: Omit<Comment, 'likesInfo' | 'update'>) {
+    userId,
+    userLogin,
+  }: {
+    content: string;
+    postId: string;
+    userId: string;
+    userLogin: string;
+  }) {
     const comment = new this();
     comment.content = content;
     comment.postId = new Types.ObjectId(postId);
-    comment.commentatorInfo = { userId, userLogin };
-    comment.likesInfo = { likeesCount: 0, dislikesCount: 0 };
+    comment.commentatorInfo = { userId: new Types.ObjectId(userId), userLogin };
+    comment.likesInfo = { likesCount: 0, dislikesCount: 0 };
+
+    return comment as CommentDocument;
   }
 
   public update(comment: Partial<Comment>) {

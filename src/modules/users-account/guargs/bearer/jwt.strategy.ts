@@ -27,6 +27,9 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
         code: DomainExceptionCode.Unauthorized,
         message: 'Unauthorized',
       });
-    return payload;
+    return {
+      id: payload.id,
+      login: user.login,
+    };
   }
 }

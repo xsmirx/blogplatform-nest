@@ -18,12 +18,16 @@ export class CommentViewDTO {
     const dto = new CommentViewDTO();
     dto.id = blog.id;
     dto.content = blog.content;
-    dto.commentatorInfo.userId = blog.commentatorInfo.userId.toString();
-    dto.commentatorInfo.userLogin = blog.commentatorInfo.userLogin;
+    dto.commentatorInfo = {
+      userId: blog.commentatorInfo.userId.toString(),
+      userLogin: blog.commentatorInfo.userLogin,
+    };
     dto.createdAt = blog.createdAt.toISOString();
-    dto.likesInfo.likesCount = blog.likesInfo.likeesCount;
-    dto.likesInfo.dislikesCount = blog.likesInfo.dislikesCount;
-    dto.likesInfo.myStatus = 'None';
+    dto.likesInfo = {
+      likesCount: blog.likesInfo.likesCount,
+      dislikesCount: blog.likesInfo.dislikesCount,
+      myStatus: 'None',
+    };
     return dto;
   }
 }

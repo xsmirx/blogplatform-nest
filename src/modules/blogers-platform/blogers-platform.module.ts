@@ -24,6 +24,10 @@ import { CreatePostUseCase } from './application/usecases/create-post.usecase.js
 import { UpdatePostUseCase } from './application/usecases/update-post.usecase.js';
 import { DeletePostUseCase } from './application/usecases/delete-post.usecase.js';
 import { UsersAccountModule } from '../users-account/users-account.module.js';
+import { CommentsRepository } from './infrastucture/comments.repository.js';
+import { GetAllCommentsQueryHandler } from './application/queries/get-all-comments.query.js';
+import { CreateCommentUseCase } from './application/usecases/create-comment.usecase.js';
+import { GetCommentByIdQueryHandler } from './application/queries/get-comment-by-id.query.js';
 
 @Module({
   imports: [
@@ -45,11 +49,14 @@ import { UsersAccountModule } from '../users-account/users-account.module.js';
     PostsQueryRepository,
     PostsRepository,
     CommentsQueryRepository,
+    CommentsRepository,
 
     GetAllBlogsQueryHandler,
     GetBlogByIdQueryHandler,
     GetAllPostsQueryHandler,
     GetPostByIdQueryHandler,
+    GetAllCommentsQueryHandler,
+    GetCommentByIdQueryHandler,
 
     CreateBlogUseCase,
     UpdateBlogUseCase,
@@ -57,6 +64,7 @@ import { UsersAccountModule } from '../users-account/users-account.module.js';
     CreatePostUseCase,
     UpdatePostUseCase,
     DeletePostUseCase,
+    CreateCommentUseCase,
   ],
 })
 export class BlogersPlatformModule {}

@@ -1,14 +1,14 @@
 import { Controller, Get, Param } from '@nestjs/common';
-import { CommentsQueryRepository } from '../../infrastucture/query/comments.query-repository.js';
+import { QueryBus } from '@nestjs/cqrs';
+import { GetCommentByIdQuery } from '../../application/queries/get-comment-by-id.query.js';
+import { ObjectIdValidationPipe } from '../../../../core/pipes/object-id-validation-pipe.service.js';
 
 @Controller('comments')
 export class CommentsController {
-  constructor(
-    protected readonly commentsQueryRepository: CommentsQueryRepository,
-  ) {}
+  constructor(protected readonly queryBus: QueryBus) {}
 
   @Get(':id')
-  async getPost(@Param('id') id: string) {
-    return await this.commentsQueryRepository.get(id);
+  async getComment(@Param('id', ObjectIdValidationPipe) id: string) {
+    return await this.queryBus.execute(new GetCommentByIdQuery(id));
   }
 }

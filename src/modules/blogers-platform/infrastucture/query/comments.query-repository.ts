@@ -6,21 +6,29 @@ import { CommentViewDTO } from '../../api/comments/view-dto/comment.view-dto.js'
 import { GetCommentListQueryParams } from '../../api/comments/input-dto/comment-list.input-dto.js';
 import { DomainException } from '../../../../core/exceptions/domain-exception.js';
 import { DomainExceptionCode } from '../../../../core/exceptions/domain-exception-codes.js';
+import { Post, type PostModel } from '../../domain/post.model.js';
 
 @Injectable()
 export class CommentsQueryRepository {
   constructor(
     @InjectModel(Comment.name) protected readonly CommentModel: CommentModel,
+    @InjectModel(Post.name) protected readonly PostModel: PostModel,
   ) {}
 
   public async getAll(
     query: GetCommentListQueryParams,
   ): Promise<PaginatedViewDto<CommentViewDTO[]>> {
+    const post = await this.PostModel.findById(query.postId);
+    if (!post) {
+      throw new DomainException({
+        code: DomainExceptionCode.NotFound,
+        message: 'Post not found',
+      });
+    }
+
     const queryDocument = this.CommentModel.find();
 
-    if (query.postId) {
-      queryDocument.where('postId').equals(query.postId);
-    }
+    queryDocument.where('postId').equals(query.postId);
 
     const filter = queryDocument.getFilter();
 

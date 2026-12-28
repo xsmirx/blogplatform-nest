@@ -25,6 +25,6 @@ export class AuthService {
     if (!isPasswordValid) {
       return null;
     }
-    return { id: user.id };
+    return { id: user.id, login: user.login };
   }
 }

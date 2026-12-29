@@ -30,6 +30,10 @@ import { CreateCommentUseCase } from './application/usecases/create-comment.usec
 import { GetCommentByIdQueryHandler } from './application/queries/get-comment-by-id.query.js';
 import { UpdateCommentUseCase } from './application/usecases/update-comment.usecase.js';
 import { DeleteCommentUseCase } from './application/usecases/delete-comment.usecase.js';
+import { Like, LikeSchema } from './domain/like.model.js';
+import { LikesRepository } from './infrastucture/likes.repository.js';
+import { CommentsLikeStatusController } from './api/comment-like-status.controller.js';
+import { UpdateLikeStatusToCommentUseCase } from './application/usecases/update-like-status-to-comment.usecase.js';
 
 @Module({
   imports: [
@@ -37,6 +41,7 @@ import { DeleteCommentUseCase } from './application/usecases/delete-comment.usec
     MongooseModule.forFeature([{ name: Blog.name, schema: BlogSchema }]),
     MongooseModule.forFeature([{ name: Post.name, schema: PostSchema }]),
     MongooseModule.forFeature([{ name: Comment.name, schema: CommentSchema }]),
+    MongooseModule.forFeature([{ name: Like.name, schema: LikeSchema }]),
   ],
   controllers: [
     BlogsController,
@@ -44,6 +49,7 @@ import { DeleteCommentUseCase } from './application/usecases/delete-comment.usec
     BlogsPostsController,
     CommentsController,
     PostsCommentsController,
+    CommentsLikeStatusController,
   ],
   providers: [
     BlogsQueryRepository,
@@ -52,6 +58,7 @@ import { DeleteCommentUseCase } from './application/usecases/delete-comment.usec
     PostsRepository,
     CommentsQueryRepository,
     CommentsRepository,
+    LikesRepository,
 
     GetAllBlogsQueryHandler,
     GetBlogByIdQueryHandler,
@@ -69,6 +76,7 @@ import { DeleteCommentUseCase } from './application/usecases/delete-comment.usec
     CreateCommentUseCase,
     UpdateCommentUseCase,
     DeleteCommentUseCase,
+    UpdateLikeStatusToCommentUseCase,
   ],
 })
 export class BlogersPlatformModule {}

@@ -7,7 +7,10 @@ import { CommentsQueryRepository } from '../../infrastucture/query/comments.quer
 export class GetAllCommentsQuery extends Query<
   PaginatedViewDto<CommentViewDTO[]>
 > {
-  constructor(public queryParams: GetCommentListQueryParams) {
+  constructor(
+    public queryParams: GetCommentListQueryParams,
+    public userId?: string,
+  ) {
     super();
   }
 }
@@ -20,6 +23,9 @@ export class GetAllCommentsQueryHandler implements IQueryHandler<GetAllCommentsQ
   async execute(
     query: GetAllCommentsQuery,
   ): Promise<PaginatedViewDto<CommentViewDTO[]>> {
-    return await this.commentsQueryRepository.getAll(query.queryParams);
+    return await this.commentsQueryRepository.getAll(
+      query.queryParams,
+      query.userId,
+    );
   }
 }

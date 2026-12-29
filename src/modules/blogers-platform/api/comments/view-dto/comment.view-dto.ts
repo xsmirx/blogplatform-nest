@@ -14,7 +14,10 @@ export class CommentViewDTO {
     myStatus: 'None' | 'Like' | 'Dislike';
   };
 
-  static mapToView(blog: CommentDocument) {
+  static mapToView(
+    blog: CommentDocument,
+    myStatus: 'None' | 'Like' | 'Dislike',
+  ): CommentViewDTO {
     const dto = new CommentViewDTO();
     dto.id = blog.id;
     dto.content = blog.content;
@@ -26,7 +29,7 @@ export class CommentViewDTO {
     dto.likesInfo = {
       likesCount: blog.likesInfo.likesCount,
       dislikesCount: blog.likesInfo.dislikesCount,
-      myStatus: 'None',
+      myStatus,
     };
     return dto;
   }

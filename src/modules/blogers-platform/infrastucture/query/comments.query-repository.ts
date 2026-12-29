@@ -7,16 +7,19 @@ import { GetCommentListQueryParams } from '../../api/comments/input-dto/comment-
 import { DomainException } from '../../../../core/exceptions/domain-exception.js';
 import { DomainExceptionCode } from '../../../../core/exceptions/domain-exception-codes.js';
 import { Post, type PostModel } from '../../domain/post.model.js';
+import { Like, type LikeModel } from '../../domain/like.model.js';
 
 @Injectable()
 export class CommentsQueryRepository {
   constructor(
     @InjectModel(Comment.name) protected readonly CommentModel: CommentModel,
     @InjectModel(Post.name) protected readonly PostModel: PostModel,
+    @InjectModel(Like.name) protected readonly LikeModel: LikeModel,
   ) {}
 
   public async getAll(
     query: GetCommentListQueryParams,
+    userId?: string,
   ): Promise<PaginatedViewDto<CommentViewDTO[]>> {
     const post = await this.PostModel.findById(query.postId);
     if (!post) {
@@ -41,7 +44,24 @@ export class CommentsQueryRepository {
 
     const totalCount = await this.CommentModel.countDocuments(filter);
 
-    const items = comments.map(CommentViewDTO.mapToView);
+    let statuses: Map<string, 'None' | 'Like' | 'Dislike'> = new Map();
+
+    if (userId !== undefined) {
+      const likes = await this.LikeModel.find({
+        userId,
+        parentId: { $in: comments.map((comment) => comment.id) },
+      });
+      statuses = new Map(
+        likes.map((like) => [like.parentId.toString(), like.status]),
+      );
+    }
+
+    const items = comments.map((comment) =>
+      CommentViewDTO.mapToView(
+        comment,
+        statuses.get(comment.id.toString()) || 'None',
+      ),
+    );
 
     return PaginatedViewDto.mapToView({
       items,
@@ -51,13 +71,22 @@ export class CommentsQueryRepository {
     });
   }
 
-  public async get(id: string): Promise<CommentViewDTO> {
+  public async get(id: string, userId?: string): Promise<CommentViewDTO> {
     const comment = await this.CommentModel.findById(id);
     if (!comment)
       throw new DomainException({
         code: DomainExceptionCode.NotFound,
         message: 'Comment not found',
       });
-    return CommentViewDTO.mapToView(comment);
+
+    const like =
+      userId !== undefined
+        ? await this.LikeModel.findOne({
+            userId: userId,
+            parentId: id,
+          })
+        : null;
+
+    return CommentViewDTO.mapToView(comment, like?.status || 'None');
   }
 }

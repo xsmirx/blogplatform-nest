@@ -17,6 +17,8 @@ import { ExtractUserFromRequest } from '../../users-account/decorators/extract-u
 import { UserContextDto } from '../../users-account/guargs/dto/user-context.dto.js';
 import { CreateCommentCommand } from '../application/usecases/create-comment.usecase.js';
 import { GetCommentByIdQuery } from '../application/queries/get-comment-by-id.query.js';
+import { ExtractUserIfExistsFromRequest } from '../../users-account/decorators/extract-user-from-request-if-exist.decorator.js';
+import { OptionalJwtAuthGuard } from '../../users-account/guargs/bearer/optional-jwt-auth.guard.js';
 
 @Controller('posts/:postId/comments')
 export class PostsCommentsController {
@@ -26,12 +28,16 @@ export class PostsCommentsController {
   ) {}
 
   @Get()
+  @UseGuards(OptionalJwtAuthGuard)
   async getAllCommentsForPost(
     @Param('postId', ObjectIdValidationPipe) postId: string,
     @Query() query: GetCommentListQueryParams,
+    @ExtractUserIfExistsFromRequest() user: UserContextDto | null,
   ) {
     query.postId = postId;
-    return await this.queryBus.execute(new GetAllCommentsQuery(query));
+    return await this.queryBus.execute(
+      new GetAllCommentsQuery(query, user?.id),
+    );
   }
 
   @Post()

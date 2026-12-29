@@ -3,7 +3,10 @@ import { CommentViewDTO } from '../../api/comments/view-dto/comment.view-dto.js'
 import { CommentsQueryRepository } from '../../infrastucture/query/comments.query-repository.js';
 
 export class GetCommentByIdQuery extends Query<CommentViewDTO> {
-  constructor(public commentId: string) {
+  constructor(
+    public commentId: string,
+    public userId?: string,
+  ) {
     super();
   }
 }
@@ -14,6 +17,6 @@ export class GetCommentByIdQueryHandler implements IQueryHandler<GetCommentByIdQ
     protected readonly commentQueryRepository: CommentsQueryRepository,
   ) {}
   async execute(query: GetCommentByIdQuery): Promise<CommentViewDTO> {
-    return await this.commentQueryRepository.get(query.commentId);
+    return await this.commentQueryRepository.get(query.commentId, query.userId);
   }
 }

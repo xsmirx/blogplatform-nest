@@ -18,6 +18,8 @@ import { UpdateCommentCommand } from '../../application/usecases/update-comment.
 import { ExtractUserFromRequest } from '../../../users-account/decorators/extract-user-from-request.decorator.js';
 import { UserContextDto } from '../../../users-account/guargs/dto/user-context.dto.js';
 import { UpdateCommentInputDto } from './input-dto/update-comment.input-dto.js';
+import { ExtractUserIfExistsFromRequest } from '../../../users-account/decorators/extract-user-from-request-if-exist.decorator.js';
+import { OptionalJwtAuthGuard } from '../../../users-account/guargs/bearer/optional-jwt-auth.guard.js';
 
 @Controller('comments')
 export class CommentsController {
@@ -27,8 +29,12 @@ export class CommentsController {
   ) {}
 
   @Get(':id')
-  async getComment(@Param('id', ObjectIdValidationPipe) id: string) {
-    return await this.queryBus.execute(new GetCommentByIdQuery(id));
+  @UseGuards(OptionalJwtAuthGuard)
+  async getComment(
+    @Param('id', ObjectIdValidationPipe) id: string,
+    @ExtractUserIfExistsFromRequest() user: UserContextDto | null,
+  ) {
+    return await this.queryBus.execute(new GetCommentByIdQuery(id, user?.id));
   }
 
   @Put(':id')

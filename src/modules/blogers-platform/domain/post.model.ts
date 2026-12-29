@@ -28,7 +28,11 @@ export class Post {
   @Prop({ type: String, minLength: 1, maxLength: 256, required: true })
   blogName: string;
 
-  @Prop({ type: LikesInfo, required: true })
+  @Prop({
+    type: LikesInfo,
+    required: true,
+    default: () => ({ likesCount: 0, dislikesCount: 0 }),
+  })
   likesInfo: LikesInfo;
 
   static creeateInstance({
@@ -50,6 +54,7 @@ export class Post {
     post.content = content;
     post.blogId = new Types.ObjectId(blogId);
     post.blogName = blogName;
+    post.likesInfo = { likesCount: 0, dislikesCount: 0 };
     return post as PostDocument;
   }
 
@@ -59,6 +64,11 @@ export class Post {
     this.content = blog.content || this.content;
     this.blogId = blog.blogId ? new Types.ObjectId(blog.blogId) : this.blogId;
     this.blogName = blog.blogName || this.blogName;
+  }
+
+  public updateLikesInfo(likesCount: number, dislikesCount: number) {
+    this.likesInfo.likesCount = likesCount;
+    this.likesInfo.dislikesCount = dislikesCount;
   }
 }
 

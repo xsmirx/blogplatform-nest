@@ -34,6 +34,8 @@ import { Like, LikeSchema } from './domain/like.model.js';
 import { LikesRepository } from './infrastucture/likes.repository.js';
 import { CommentsLikeStatusController } from './api/comment-like-status.controller.js';
 import { UpdateLikeStatusToCommentUseCase } from './application/usecases/update-like-status-to-comment.usecase.js';
+import { PostsLikeStatusController } from './api/post-like-status.controller.js';
+import { UpdateLikeStatusToPostUseCase } from './application/usecases/update-like-status-to-post.usecase.js';
 
 @Module({
   imports: [
@@ -50,6 +52,7 @@ import { UpdateLikeStatusToCommentUseCase } from './application/usecases/update-
     CommentsController,
     PostsCommentsController,
     CommentsLikeStatusController,
+    PostsLikeStatusController,
   ],
   providers: [
     BlogsQueryRepository,
@@ -77,6 +80,7 @@ import { UpdateLikeStatusToCommentUseCase } from './application/usecases/update-
     UpdateCommentUseCase,
     DeleteCommentUseCase,
     UpdateLikeStatusToCommentUseCase,
+    UpdateLikeStatusToPostUseCase,
   ],
 })
 export class BlogersPlatformModule {}

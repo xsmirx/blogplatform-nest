@@ -28,6 +28,8 @@ import { CommentsRepository } from './infrastucture/comments.repository.js';
 import { GetAllCommentsQueryHandler } from './application/queries/get-all-comments.query.js';
 import { CreateCommentUseCase } from './application/usecases/create-comment.usecase.js';
 import { GetCommentByIdQueryHandler } from './application/queries/get-comment-by-id.query.js';
+import { UpdateCommentUseCase } from './application/usecases/update-comment.usecase.js';
+import { DeleteCommentUseCase } from './application/usecases/delete-comment.usecase.js';
 
 @Module({
   imports: [
@@ -65,6 +67,8 @@ import { GetCommentByIdQueryHandler } from './application/queries/get-comment-by
     UpdatePostUseCase,
     DeletePostUseCase,
     CreateCommentUseCase,
+    UpdateCommentUseCase,
+    DeleteCommentUseCase,
   ],
 })
 export class BlogersPlatformModule {}

@@ -58,13 +58,12 @@ export class Comment {
     return comment as CommentDocument;
   }
 
-  public update(comment: Partial<Comment>) {
-    this.postId = comment.postId
-      ? new Types.ObjectId(comment.postId)
-      : this.postId;
-    this.content = comment.content || this.content;
-    this.commentatorInfo = comment.commentatorInfo || this.commentatorInfo;
-    this.likesInfo = comment.likesInfo || this.likesInfo;
+  public isOwner(userId: string): boolean {
+    return this.commentatorInfo.userId.equals(userId);
+  }
+
+  public updateContent(content: string) {
+    this.content = content;
   }
 }
 

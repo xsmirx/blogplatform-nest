@@ -12,6 +12,14 @@ export class CommentsRepository {
     @InjectModel(Comment.name) protected readonly commentModel: CommentModel,
   ) {}
 
+  public async findById(id: string) {
+    return await this.commentModel.findById(id);
+  }
+
+  public async delete(id: string) {
+    return await this.commentModel.findByIdAndDelete(id);
+  }
+
   public async save(comment: CommentDocument) {
     await comment.save();
   }

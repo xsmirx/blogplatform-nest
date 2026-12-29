@@ -5,7 +5,10 @@ import { GetPostListQueryParams } from '../../api/posts/input-dto/post-list.inpu
 import { PostsQueryRepository } from '../../infrastucture/query/posts.query-repository.js';
 
 export class GetAllPostsQuery extends Query<PaginatedViewDto<PostViewDTO[]>> {
-  constructor(public queryParams: GetPostListQueryParams) {
+  constructor(
+    public queryParams: GetPostListQueryParams,
+    public userId?: string,
+  ) {
     super();
   }
 }
@@ -16,6 +19,9 @@ export class GetAllPostsQueryHandler implements IQueryHandler<GetAllPostsQuery> 
   async execute(
     query: GetAllPostsQuery,
   ): Promise<PaginatedViewDto<PostViewDTO[]>> {
-    return await this.postsQueryRepository.getAll(query.queryParams);
+    return await this.postsQueryRepository.getAll(
+      query.queryParams,
+      query.userId,
+    );
   }
 }

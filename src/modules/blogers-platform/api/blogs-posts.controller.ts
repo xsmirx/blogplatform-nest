@@ -15,6 +15,9 @@ import { ObjectIdValidationPipe } from '../../../core/pipes/object-id-validation
 import { GetAllPostsQuery } from '../application/queries/get-all-posts.query.js';
 import { GetPostByIdQuery } from '../application/queries/get-post-by-id.query.js';
 import { CreatePostCommand } from '../application/usecases/create-post.usecase.js';
+import { OptionalJwtAuthGuard } from '../../users-account/guargs/bearer/optional-jwt-auth.guard.js';
+import { ExtractUserIfExistsFromRequest } from '../../users-account/decorators/extract-user-from-request-if-exist.decorator.js';
+import { UserContextDto } from '../../users-account/guargs/dto/user-context.dto.js';
 
 @Controller('blogs/:blogId/posts')
 export class BlogsPostsController {
@@ -24,12 +27,14 @@ export class BlogsPostsController {
   ) {}
 
   @Get()
+  @UseGuards(OptionalJwtAuthGuard)
   async getPostsForBlog(
     @Param('blogId', ObjectIdValidationPipe) blogId: string,
     @Query() query: GetPostListQueryParams,
+    @ExtractUserIfExistsFromRequest() user: UserContextDto | null,
   ) {
     query.blogId = blogId;
-    return await this.queryBus.execute(new GetAllPostsQuery(query));
+    return await this.queryBus.execute(new GetAllPostsQuery(query, user?.id));
   }
 
   @Post()

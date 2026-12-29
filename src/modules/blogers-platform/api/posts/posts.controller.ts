@@ -24,6 +24,9 @@ import { UpdatePostCommand } from '../../application/usecases/update-post.usecas
 import { DeletePostCommand } from '../../application/usecases/delete-post.usecase.js';
 import { DomainException } from '../../../../core/exceptions/domain-exception.js';
 import { DomainExceptionCode } from '../../../../core/exceptions/domain-exception-codes.js';
+import { OptionalJwtAuthGuard } from '../../../users-account/guargs/bearer/optional-jwt-auth.guard.js';
+import { ExtractUserIfExistsFromRequest } from '../../../users-account/decorators/extract-user-from-request-if-exist.decorator.js';
+import { UserContextDto } from '../../../users-account/guargs/dto/user-context.dto.js';
 
 @Controller('posts')
 export class PostsController {
@@ -33,13 +36,21 @@ export class PostsController {
   ) {}
 
   @Get()
-  async getAllPosts(@Query() query: GetPostListQueryParams) {
-    return await this.queryBus.execute(new GetAllPostsQuery(query));
+  @UseGuards(OptionalJwtAuthGuard)
+  async getAllPosts(
+    @Query() query: GetPostListQueryParams,
+    @ExtractUserIfExistsFromRequest() user: UserContextDto | null,
+  ) {
+    return await this.queryBus.execute(new GetAllPostsQuery(query, user?.id));
   }
 
   @Get(':id')
-  async getPost(@Param('id', ObjectIdValidationPipe) id: string) {
-    return await this.queryBus.execute(new GetPostByIdQuery(id));
+  @UseGuards(OptionalJwtAuthGuard)
+  async getPost(
+    @Param('id', ObjectIdValidationPipe) id: string,
+    @ExtractUserIfExistsFromRequest() user: UserContextDto | null,
+  ) {
+    return await this.queryBus.execute(new GetPostByIdQuery(id, user?.id));
   }
 
   @Post()

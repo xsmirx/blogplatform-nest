@@ -2,6 +2,15 @@ import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import mongoose from 'mongoose';
 import { HydratedDocument, Model, Types, WithTimestamps } from 'mongoose';
 
+@Schema({ _id: false })
+export class LikesInfo {
+  @Prop({ type: Number, default: 0 })
+  likesCount: number;
+
+  @Prop({ type: Number, default: 0 })
+  dislikesCount: number;
+}
+
 @Schema({ timestamps: true })
 export class Post {
   @Prop({ type: String, minLength: 1, maxLength: 256, required: true })
@@ -18,6 +27,9 @@ export class Post {
 
   @Prop({ type: String, minLength: 1, maxLength: 256, required: true })
   blogName: string;
+
+  @Prop({ type: LikesInfo, required: true })
+  likesInfo: LikesInfo;
 
   static creeateInstance({
     title,

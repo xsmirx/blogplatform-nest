@@ -22,23 +22,6 @@ export class Like {
     default: 'None',
   })
   status: LikeStatus;
-
-  static createInstance({
-    userId,
-    parentId,
-    status,
-  }: {
-    userId: string;
-    parentId: string;
-    status: LikeStatus;
-  }) {
-    const like = new this();
-    like.userId = new Types.ObjectId(userId);
-    like.parentId = new Types.ObjectId(parentId);
-    like.status = status;
-
-    return like as LikeDocument;
-  }
 }
 
 export type LikeDocument = HydratedDocument<WithTimestamps<Like>>;

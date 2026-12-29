@@ -8,10 +8,6 @@ export class LikesRepository {
     @InjectModel(Like.name) protected readonly likeModel: LikeModel,
   ) {}
 
-  public async findById(id: string) {
-    return await this.likeModel.findById(id);
-  }
-
   public async countByParent(parentId: string) {
     const likes = this.likeModel.countDocuments({
       parentId: parentId,
@@ -41,13 +37,5 @@ export class LikesRepository {
       { $set: { status } },
       { upsert: true, runValidators: true },
     );
-  }
-
-  public async delete(id: string) {
-    return await this.likeModel.findByIdAndDelete(id);
-  }
-
-  public async save(like: any) {
-    await like.save();
   }
 }

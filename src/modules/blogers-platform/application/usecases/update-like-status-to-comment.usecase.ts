@@ -1,6 +1,4 @@
 import { Command, CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { InjectModel } from '@nestjs/mongoose';
-import { Like, type LikeModel } from '../../domain/like.model.js';
 import { LikesRepository } from '../../infrastucture/likes.repository.js';
 import { CommentsRepository } from '../../infrastucture/comments.repository.js';
 import { DomainException } from '../../../../core/exceptions/domain-exception.js';
@@ -21,7 +19,6 @@ export class UpdateLikeStatusToCommentCommand extends Command<void> {
 @CommandHandler(UpdateLikeStatusToCommentCommand)
 export class UpdateLikeStatusToCommentUseCase implements ICommandHandler<UpdateLikeStatusToCommentCommand> {
   constructor(
-    @InjectModel(Like.name) protected readonly likeModel: LikeModel,
     protected readonly likesRepository: LikesRepository,
     protected readonly commentsRepository: CommentsRepository,
   ) {}
@@ -48,7 +45,7 @@ export class UpdateLikeStatusToCommentUseCase implements ICommandHandler<UpdateL
       command.dto.parentId,
     );
 
-    comment.likesInfo = likesInfo;
+    comment.updateLikesInfo(likesInfo.likesCount, likesInfo.dislikesCount);
     await this.commentsRepository.save(comment);
   }
 }

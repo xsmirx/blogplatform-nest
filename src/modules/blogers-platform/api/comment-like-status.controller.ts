@@ -7,7 +7,7 @@ import {
   Put,
   UseGuards,
 } from '@nestjs/common';
-import { CommandBus, QueryBus } from '@nestjs/cqrs';
+import { CommandBus } from '@nestjs/cqrs';
 import { JwtAuthGuard } from '../../users-account/guargs/bearer/jwt-auth.guard.js';
 import { LikeStatusInputDto } from './likes/input-dto/like-status.input-dto.js';
 import { ExtractUserFromRequest } from '../../users-account/decorators/extract-user-from-request.decorator.js';
@@ -17,10 +17,7 @@ import { ObjectIdValidationPipe } from '../../../core/pipes/object-id-validation
 
 @Controller('comments/:commentId/like-status')
 export class CommentsLikeStatusController {
-  constructor(
-    protected readonly commandBus: CommandBus,
-    protected readonly queryBus: QueryBus,
-  ) {}
+  constructor(protected readonly commandBus: CommandBus) {}
 
   @Put()
   @UseGuards(JwtAuthGuard)

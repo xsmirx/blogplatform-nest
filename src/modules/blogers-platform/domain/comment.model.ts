@@ -65,6 +65,11 @@ export class Comment {
   public updateContent(content: string) {
     this.content = content;
   }
+
+  public updateLikesInfo(likesCount: number, dislikesCount: number) {
+    this.likesInfo.likesCount = likesCount;
+    this.likesInfo.dislikesCount = dislikesCount;
+  }
 }
 
 export type CommentDocument = HydratedDocument<WithTimestamps<Comment>>;

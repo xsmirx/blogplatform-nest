@@ -6,6 +6,7 @@ import { DomainExceptionCode } from '../../../../core/exceptions/domain-exceptio
 
 export type UpdateLikeStatusToPostDto = {
   userId: string;
+  userLogin: string;
   parentId: string;
   status: 'None' | 'Like' | 'Dislike';
 };
@@ -35,6 +36,7 @@ export class UpdateLikeStatusToPostUseCase implements ICommandHandler<UpdateLike
 
     await this.likesRepository.setStatus({
       userId: command.dto.userId,
+      userLogin: command.dto.userLogin,
       parentId: command.dto.parentId,
       status: command.dto.status,
     });
@@ -42,8 +44,11 @@ export class UpdateLikeStatusToPostUseCase implements ICommandHandler<UpdateLike
     const likesInfo = await this.likesRepository.countByParent(
       command.dto.parentId,
     );
-
+    const newestLikes = await this.likesRepository.getNewestLikes(
+      command.dto.parentId,
+    );
     post.updateLikesInfo(likesInfo.likesCount, likesInfo.dislikesCount);
+    post.updateNewestLikes(newestLikes);
     await this.postsRepository.save(post);
   }
 }

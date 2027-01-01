@@ -35,7 +35,7 @@ export class BlogsQueryRepository {
 
     const totalCount = await this.BlogModel.countDocuments(filter);
 
-    const items = blogs.map(BlogViewDTO.mapToView);
+    const items = blogs.map((blog) => BlogViewDTO.mapToView(blog));
 
     return PaginatedViewDto.mapToView({
       items,

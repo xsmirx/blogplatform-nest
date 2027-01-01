@@ -11,6 +11,20 @@ export class LikesInfo {
   dislikesCount: number;
 }
 
+@Schema({ _id: false })
+export class NewestLike {
+  @Prop({ type: mongoose.Schema.Types.ObjectId, required: true })
+  userId: Types.ObjectId;
+
+  @Prop({ type: String, required: true })
+  login: string;
+
+  @Prop({ type: Date, required: true })
+  addedAt: Date;
+}
+
+export const NewestLikeSchema = SchemaFactory.createForClass(NewestLike);
+
 @Schema({ timestamps: true })
 export class Post {
   @Prop({ type: String, minLength: 1, maxLength: 256, required: true })
@@ -34,6 +48,9 @@ export class Post {
     default: () => ({ likesCount: 0, dislikesCount: 0 }),
   })
   likesInfo: LikesInfo;
+
+  @Prop({ type: [NewestLikeSchema], default: [] })
+  newestLikes: NewestLike[];
 
   static creeateInstance({
     title,
@@ -69,6 +86,10 @@ export class Post {
   public updateLikesInfo(likesCount: number, dislikesCount: number) {
     this.likesInfo.likesCount = likesCount;
     this.likesInfo.dislikesCount = dislikesCount;
+  }
+
+  public updateNewestLikes(newestLikes: NewestLike[]) {
+    this.newestLikes = newestLikes;
   }
 }
 

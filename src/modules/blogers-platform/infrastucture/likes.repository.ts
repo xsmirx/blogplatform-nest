@@ -23,18 +23,36 @@ export class LikesRepository {
     return { likesCount, dislikesCount };
   }
 
+  public async getNewestLikes(parentId: string) {
+    const lastLikes = await this.likeModel
+      .find({
+        parentId: parentId,
+        status: 'Like',
+      })
+      .sort({ createdAt: -1 })
+      .limit(3);
+
+    return lastLikes.map((like) => ({
+      userId: like.userId,
+      login: like.userLogin,
+      addedAt: like.createdAt,
+    }));
+  }
+
   public async setStatus({
     userId,
+    userLogin,
     parentId,
     status,
   }: {
     userId: string;
+    userLogin: string;
     parentId: string;
     status: 'None' | 'Like' | 'Dislike';
   }) {
     await this.likeModel.updateOne(
       { userId, parentId },
-      { $set: { status } },
+      { $set: { status, userLogin } },
       { upsert: true, runValidators: true },
     );
   }

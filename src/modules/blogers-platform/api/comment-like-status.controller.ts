@@ -30,6 +30,7 @@ export class CommentsLikeStatusController {
     await this.commandBus.execute(
       new UpdateLikeStatusToCommentCommand({
         userId: user.id,
+        userLogin: user.login,
         parentId: commentId,
         status: body.likeStatus,
       }),

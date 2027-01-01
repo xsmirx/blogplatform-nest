@@ -1,5 +1,11 @@
 import { PostDocument } from '../../../domain/post.model.js';
 
+export class NewestLikeViewDTO {
+  userId: string;
+  login: string;
+  addedAt: string;
+}
+
 export class PostViewDTO {
   id: string;
   title: string;
@@ -12,7 +18,7 @@ export class PostViewDTO {
     likesCount: number;
     dislikesCount: number;
     myStatus: 'None' | 'Like' | 'Dislike';
-    newestLikes: Array<{ userId: string; login: string; addedAt: string }>;
+    newestLikes: NewestLikeViewDTO[];
   };
 
   static mapToView(
@@ -31,7 +37,11 @@ export class PostViewDTO {
       likesCount: post.likesInfo.likesCount,
       dislikesCount: post.likesInfo.dislikesCount,
       myStatus,
-      newestLikes: [],
+      newestLikes: post.newestLikes.map((like) => ({
+        userId: like.userId.toString(),
+        login: like.login,
+        addedAt: like.addedAt.toISOString(),
+      })),
     };
     return dto;
   }

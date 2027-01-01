@@ -13,6 +13,9 @@ export class Like {
   @Prop({ type: mongoose.Schema.Types.ObjectId, required: true })
   userId: Types.ObjectId;
 
+  @Prop({ type: String, required: true })
+  userLogin: string;
+
   @Prop({ type: mongoose.Schema.Types.ObjectId, required: true })
   parentId: Types.ObjectId;
 

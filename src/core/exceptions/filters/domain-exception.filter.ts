@@ -16,7 +16,7 @@ export type BadRequestError = {
 export class DomainExceptionFilter implements ExceptionFilter {
   catch(exception: DomainException, host: ArgumentsHost) {
     const context = host.switchToHttp();
-    const request = context.getRequest<Request>();
+    const _request = context.getRequest<Request>();
     const response = context.getResponse<Response>();
 
     const code = this.mapToHttpStatus(exception.code);

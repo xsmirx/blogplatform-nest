@@ -6,6 +6,7 @@ import { DomainExceptionCode } from '../../../../core/exceptions/domain-exceptio
 
 export type UpdateLikeStatusToCommentDto = {
   userId: string;
+  userLogin: string;
   parentId: string;
   status: 'None' | 'Like' | 'Dislike';
 };
@@ -37,6 +38,7 @@ export class UpdateLikeStatusToCommentUseCase implements ICommandHandler<UpdateL
 
     await this.likesRepository.setStatus({
       userId: command.dto.userId,
+      userLogin: command.dto.userLogin,
       parentId: command.dto.parentId,
       status: command.dto.status,
     });

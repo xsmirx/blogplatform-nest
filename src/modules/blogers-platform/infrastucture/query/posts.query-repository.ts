@@ -86,6 +86,7 @@ export class PostsQueryRepository {
             parentId: id,
           })
         : null;
+
     return PostViewDTO.mapToView(post, like?.status || 'None');
   }
 }

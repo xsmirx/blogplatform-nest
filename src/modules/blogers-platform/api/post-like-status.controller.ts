@@ -30,6 +30,7 @@ export class PostsLikeStatusController {
     await this.commandBus.execute(
       new UpdateLikeStatusToPostCommand({
         userId: user.id,
+        userLogin: user.login,
         parentId: postId,
         status: body.likeStatus,
       }),
